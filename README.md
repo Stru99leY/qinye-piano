@@ -1,30 +1,51 @@
-# 琴页
+# 琴页 · 个人钢琴练习谱库
 
-[使用说明与曲目来源](使用说明.md) · [离线应用](index.html) · [PDF 合订本](output/琴页·十首贴音符版.pdf)
+[使用说明和曲目来源](使用说明.md) · [版本路线图](docs/ROADMAP.md) · [产品定位](PRODUCT.md) · [设计规范](DESIGN.md)
 
-## 维护
+琴页将简谱数字、五线谱和建议指法对到同一张谱上。当前内置十首曲目，支持两种读谱排版、分手试听、个人指法、笔记、收藏、原件导入和备份。下一版优先做按小节续练与选段循环。
 
-index.html 是打包后的单文件成品，使用时没有服务器和安装依赖。改动页面请编辑 template.html、style.css 和 app.js，然后执行 python pack.py。请保留原文件路径，以免本地浏览器无法找到原来的 IndexedDB。
+## 开始练琴
 
-Windows 构建环境使用 Python 3.11、Node 24 与 Microsoft Edge。以下命令在项目根目录执行。
+有成品时双击 `index.html`。平板接入同一个家庭网络，双击电脑上的 `启动局域网.cmd`，按管理页提示配对。只看谱可直接使用 `output/琴页·十首贴音符版.pdf`。仅持有 Git 源码时先按下节构建。
+
+个人记录在当前浏览器的 IndexedDB 中。更换浏览器、移动文件、更换局域网地址或升级前，请用“谱库设置 → 导出完整备份”。Git 不会保存这些记录。导入备份会覆盖同一曲目的已有记录。
+
+## 从源码构建
+
+已验证环境为 Windows x64、Python 3.11、Node.js 24、npm 和 Microsoft Edge。首次安装需要访问软件包源。用 PowerShell 在仓库根目录运行以下命令。
 
 ~~~powershell
-python -m pip install --target .build/libs verovio==6.4.1 lxml==5.3.0 pypdf==4.3.1 pypdfium2==5.15.2
-npm.cmd install --prefix .build playwright-core@1.66.1
-python build.py
-python pack.py
-node print.cjs
-python pdfs.py
+python -X utf8 project.py setup
+python -X utf8 project.py build
 ~~~
 
-- build.py 从 sources 读取 Mutopia 的 LilyPond 文本及 Humdrum 的 **kern 文件，编制静态谱面、音高、时序与指法，写入 .build/scores.json。用 Verovio 的时间表按小节实际书写顺序播放。两首莫扎特的反复展开映射可能出现 ExpansionMap 警告，未使用展开结果。
-- pack.py 内嵌数据、Leipzig 字体与前端代码。运行时浏览器只展开当前乐曲。备份文件持有私有笔记与导入原件，不应放入版本控制。
-- print.cjs 用 Edge 打印各曲的矢量 PDF。pdfs.py 从 output/贴音符 合并并添加书签，使用 PDFium 检查页面边缘。
-- tests/check.cjs 检查 10 首显示范围、引用字形和播放，保存桌面和平板预览。随后执行 tests/test.cjs 可验证收藏、修改、备份还原与文件导入。这两个脚本需要用 node 从根目录运行，使用隔离的浏览器配置，不读取用户谱库。
+| 任务 | 作用 |
+|---|---|
+| `python project.py setup` | 创建项目专用的 `.venv`，安装并检查固定版本的 Python 包，按 npm 锁文件安装测试工具 |
+| `python project.py build` | 从底谱生成 `index.html`、`reader.html`、`tablet.pyz` 和启动脚本 |
+| `python project.py test` | 重新构建，执行服务回环测试、JS 语法和 Edge 浏览器测试 |
+| `python project.py release` | 运行全部测试，生成分曲 PDF、带书签的合订本和 `output/琴页·离线谱库与分曲谱.zip`，校验页边和压缩包 |
 
+后三个任务也可用 `npm.cmd run build`、`npm.cmd test`、`npm.cmd run release`。构建会刷新同名成品。发布命令只写本地文件，不会上传或重启正在使用的共享服务。
 
-- in_love.py 录入 56 小节简谱并添加练习指法。用 node tests/in-love.cjs 验证两种唱名逐音对应的琴键、速度变化、试听和内嵌 PDF。
+## 修改入口
 
-## 平板访问
+| 文件 | 职责 |
+|---|---|
+| `sources/`、`in_love.py` | 电子底谱、手工转录与校订。《In Love》的 56 小节可从源码重建 |
+| `build.py` | 曲目清单、Verovio 排版、音符时间和位置、建议指法，输出到 `.build/scores.json` |
+| `template.html`、`style.css`、`app.js` | 读谱、试听和本地谱库。保持曲目 ID、音符映射与现有 `QinYe1` 数据兼容 |
+| `pack.py`、`pack_tablet.py`、`tablet.py` | 离线网页、二维码、配对及局域网只读服务 |
+| `print.cjs`、`pdfs.py`、`pack_zip.py` | 打印、合订和打包。只纳入本次打印清单中的分曲文件 |
+| `tests/` | 用独立的 Edge 测试环境检查谱面、播放、导入和备份，逐音验证《In Love》两种唱名，模拟平板切换排版 |
 
-双击“启动局域网.cmd”启动。tablet.pyz 自带 qrcode，运行时读取与它同目录的 reader.html，打包时排除原 PDF。每次启动重新生成配对码，电脑管理入口只监听回环地址。重新构建时先运行 python -m pip install --no-deps --target .build/qr qrcode==8.3.1，再运行 python pack_tablet.py。使用 python tablet.pyz --test 可验证本机回环地址、配对验证及只读文件范围。
+本地可选放入 `sources/In_Love.pdf` 后重新构建。此时只有本地 `index.html` 内嵌原件。`reader.html` 和新版 ZIP 里的两个网页均排除原件。转录数据和其他电子底谱有各自的权利说明，公开或分享仓库前需逐项核对。
+
+## 维护与验收
+
+1. 从 `main` 开短分支，例如 `git switch -c feat/resume-measure`。一项改动配一组可重现的检查和清楚的提交说明。
+2. 运行 `python project.py test`。浏览器截图和临时样本在 `.build/`。服务测试仅在回环地址用临时端口运行，无需真实配对码。
+3. 检查 `git diff --check` 和 `git status --short`。按文件暂存，用 `git diff --cached` 确认没有原件、个人记录或生成物，再提交合入。
+4. 更新版本号、锁文件和路线图。发布前运行 `python project.py release`，从 Git 快照复查无原件构建。界面或音频变更需另做实体平板检查。通过后在 `main` 打带注释的版本标签，保留可回退的源码。
+
+两首莫扎特曲目在构建时可能出现 Verovio 的 `ExpansionMap` 反复展开警告。当前试听按书写顺序播放一遍。自动检查不替代对底谱、指法与触控手感的人工复核。
