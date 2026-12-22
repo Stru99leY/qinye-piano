@@ -1,0 +1,33 @@
+# Toolchains and local caches
+.build/
+__pycache__/
+*.py[cod]
+node_modules/
+.venv/
+.env
+.env.*
+!.env.example
+*.log
+
+# Generated bundles, scores and desktop launchers
+/index.html
+/reader.html
+/tablet.pyz
+/output/
+/sources/in-love.krn
+/启动局域网.cmd
+/停止局域网.cmd
+/平板扫码.cmd
+
+# Original documents and local user data
+*.pdf
+*.zip
+琴页备份*.json
+/backup*.json
+/private/
+
+# Research files not used by the distributed build
+/sources/sonata16-1.krn
+/sources/wtc1p01.krn
+/sources/beethoven-piano-sonatas.txt
+/sources/chopin-preludes.txt

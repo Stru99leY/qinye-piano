@@ -1,0 +1,348 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T12:38:46.238Z",
+  "title": "Design System: 琴页",
+  "extensions": {
+    "colorMeta": {
+      "green": {
+        "role": "primary",
+        "displayName": "深青",
+        "tonalRamp": [
+          "oklch(15% 0.0741 175.9)",
+          "oklch(26% 0.0741 175.9)",
+          "oklch(38% 0.0741 175.9)",
+          "oklch(49% 0.0741 175.9)",
+          "oklch(61% 0.0741 175.9)",
+          "oklch(72% 0.0741 175.9)",
+          "oklch(84% 0.0741 175.9)",
+          "oklch(95% 0.0741 175.9)"
+        ]
+      },
+      "green-hover": {
+        "role": "primary",
+        "displayName": "深青悬停",
+        "tonalRamp": [
+          "oklch(15% 0.0635 174.8)",
+          "oklch(26% 0.0635 174.8)",
+          "oklch(38% 0.0635 174.8)",
+          "oklch(49% 0.0635 174.8)",
+          "oklch(61% 0.0635 174.8)",
+          "oklch(72% 0.0635 174.8)",
+          "oklch(84% 0.0635 174.8)",
+          "oklch(95% 0.0635 174.8)"
+        ]
+      },
+      "wash": {
+        "role": "primary",
+        "displayName": "浅青选中底",
+        "tonalRamp": [
+          "oklch(15% 0.0150 164.7)",
+          "oklch(26% 0.0150 164.7)",
+          "oklch(38% 0.0150 164.7)",
+          "oklch(49% 0.0150 164.7)",
+          "oklch(61% 0.0150 164.7)",
+          "oklch(72% 0.0150 164.7)",
+          "oklch(84% 0.0150 164.7)",
+          "oklch(95% 0.0150 164.7)"
+        ]
+      },
+      "rust": {
+        "role": "secondary",
+        "displayName": "赭色指法",
+        "tonalRamp": [
+          "oklch(15% 0.1328 47.4)",
+          "oklch(26% 0.1328 47.4)",
+          "oklch(38% 0.1328 47.4)",
+          "oklch(49% 0.1328 47.4)",
+          "oklch(61% 0.1328 47.4)",
+          "oklch(72% 0.1328 47.4)",
+          "oklch(84% 0.1328 47.4)",
+          "oklch(95% 0.1328 47.4)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "墨色正文",
+        "tonalRamp": [
+          "oklch(15% 0.0173 178.0)",
+          "oklch(26% 0.0173 178.0)",
+          "oklch(38% 0.0173 178.0)",
+          "oklch(49% 0.0173 178.0)",
+          "oklch(61% 0.0173 178.0)",
+          "oklch(72% 0.0173 178.0)",
+          "oklch(84% 0.0173 178.0)",
+          "oklch(95% 0.0173 178.0)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "灰绿辅助字",
+        "tonalRamp": [
+          "oklch(15% 0.0144 164.4)",
+          "oklch(26% 0.0144 164.4)",
+          "oklch(38% 0.0144 164.4)",
+          "oklch(49% 0.0144 164.4)",
+          "oklch(61% 0.0144 164.4)",
+          "oklch(72% 0.0144 164.4)",
+          "oklch(84% 0.0144 164.4)",
+          "oklch(95% 0.0144 164.4)"
+        ]
+      },
+      "staff": {
+        "role": "neutral",
+        "displayName": "谱线墨黑",
+        "tonalRamp": [
+          "oklch(15% 0.0103 164.0)",
+          "oklch(26% 0.0103 164.0)",
+          "oklch(38% 0.0103 164.0)",
+          "oklch(49% 0.0103 164.0)",
+          "oklch(61% 0.0103 164.0)",
+          "oklch(72% 0.0103 164.0)",
+          "oklch(84% 0.0103 164.0)",
+          "oklch(95% 0.0103 164.0)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "浅灰分隔线",
+        "tonalRamp": [
+          "oklch(15% 0.0086 128.6)",
+          "oklch(26% 0.0086 128.6)",
+          "oklch(38% 0.0086 128.6)",
+          "oklch(49% 0.0086 128.6)",
+          "oklch(61% 0.0086 128.6)",
+          "oklch(72% 0.0086 128.6)",
+          "oklch(84% 0.0086 128.6)",
+          "oklch(95% 0.0086 128.6)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "象牙白谱纸",
+        "tonalRamp": [
+          "oklch(15% 0.0054 95.1)",
+          "oklch(26% 0.0054 95.1)",
+          "oklch(38% 0.0054 95.1)",
+          "oklch(49% 0.0054 95.1)",
+          "oklch(61% 0.0054 95.1)",
+          "oklch(72% 0.0054 95.1)",
+          "oklch(84% 0.0054 95.1)",
+          "oklch(95% 0.0054 95.1)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "暖白工具栏",
+        "tonalRamp": [
+          "oklch(15% 0.0039 106.5)",
+          "oklch(26% 0.0039 106.5)",
+          "oklch(38% 0.0039 106.5)",
+          "oklch(49% 0.0039 106.5)",
+          "oklch(61% 0.0039 106.5)",
+          "oklch(72% 0.0039 106.5)",
+          "oklch(84% 0.0039 106.5)",
+          "oklch(95% 0.0039 106.5)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "灰白底",
+        "tonalRamp": [
+          "oklch(15% 0.0067 115.7)",
+          "oklch(26% 0.0067 115.7)",
+          "oklch(38% 0.0067 115.7)",
+          "oklch(49% 0.0067 115.7)",
+          "oklch(61% 0.0067 115.7)",
+          "oklch(72% 0.0067 115.7)",
+          "oklch(84% 0.0067 115.7)",
+          "oklch(95% 0.0067 115.7)"
+        ]
+      },
+      "search": {
+        "role": "neutral",
+        "displayName": "搜索框底",
+        "tonalRamp": [
+          "oklch(15% 0.0057 128.5)",
+          "oklch(26% 0.0057 128.5)",
+          "oklch(38% 0.0057 128.5)",
+          "oklch(49% 0.0057 128.5)",
+          "oklch(61% 0.0057 128.5)",
+          "oklch(72% 0.0057 128.5)",
+          "oklch(84% 0.0057 128.5)",
+          "oklch(95% 0.0057 128.5)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "反白文字",
+        "tonalRamp": [
+          "oklch(15% 0.0000 162.1)",
+          "oklch(26% 0.0000 162.1)",
+          "oklch(38% 0.0000 162.1)",
+          "oklch(49% 0.0000 162.1)",
+          "oklch(61% 0.0000 162.1)",
+          "oklch(72% 0.0000 162.1)",
+          "oklch(84% 0.0000 162.1)",
+          "oklch(95% 0.0000 162.1)"
+        ]
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "次按钮底",
+        "tonalRamp": [
+          "oklch(15% 0.0090 134.9)",
+          "oklch(26% 0.0090 134.9)",
+          "oklch(38% 0.0090 134.9)",
+          "oklch(49% 0.0090 134.9)",
+          "oklch(61% 0.0090 134.9)",
+          "oklch(72% 0.0090 134.9)",
+          "oklch(84% 0.0090 134.9)",
+          "oklch(95% 0.0090 134.9)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "中文曲名",
+        "purpose": "内置曲谱的主标题。"
+      },
+      "subtitle": {
+        "displayName": "外文曲名",
+        "purpose": "斜体原题和作品号。"
+      },
+      "body": {
+        "displayName": "界面正文",
+        "purpose": "目录和工具栏的常规文字。"
+      },
+      "label": {
+        "displayName": "辅助标签",
+        "purpose": "搜索词、曲目数和播放时间。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper",
+        "value": "0 3px 15px #49493510,0 1px 3px #49493512",
+        "purpose": "谱纸"
+      },
+      {
+        "name": "cover",
+        "value": "0 2px 4px #2724151a",
+        "purpose": "封面"
+      },
+      {
+        "name": "drawer",
+        "value": "8px 0 25px #29363217",
+        "purpose": "抽屉"
+      },
+      {
+        "name": "dialog",
+        "value": "0 16px 55px #112f2120",
+        "purpose": "对话框"
+      }
+    ],
+    "motion": [
+      {
+        "name": "button",
+        "value": "background .14s,color .14s",
+        "purpose": "按钮背景和文字颜色"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "1050px"
+      },
+      {
+        "name": "drawer",
+        "value": "930px"
+      },
+      {
+        "name": "narrow",
+        "value": "650px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "导入曲谱",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "曲库底部的主要操作。",
+      "html": "<button class=\"ds-button-primary\" ><svg aria-hidden=\"true\" width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M12 5v14\"/></svg>导入曲谱</button>",
+      "css": ".ds-button-primary{font:14px var(--ui,\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:38px;border:0;border-radius:8px;transition:background .14s,color .14s;background:var(--green,#1c6455);color:white;height:44px;width:100%;font-weight:550}.ds-button-primary:hover{background:#134e41}.ds-button-primary:focus-visible{outline:2px solid #418d7a;outline-offset:1px}"
+    },
+    {
+      "name": "次按钮",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "速度预设。",
+      "html": "<button class=\"ds-button-secondary\" >半速</button>",
+      "css": ".ds-button-secondary{font:14px var(--ui,\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:38px;border:0;border-radius:8px;transition:background .14s,color .14s;color:var(--ink,#222e2b);background:#edf1eb;padding:9px;width:100%}.ds-button-secondary:hover{filter:brightness(.96)}.ds-button-secondary:focus-visible{outline:2px solid #418d7a;outline-offset:1px}"
+    },
+    {
+      "name": "播放",
+      "kind": "button",
+      "refersTo": "play",
+      "description": "底栏试听。",
+      "html": "<button class=\"ds-play\" aria-label=\"播放\"><svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6.5 4.5q0-1 1-.5l12 7.5q1 .5 0 1L7.5 20q-1 .5-1-.5Z\"/></svg></button>",
+      "css": ".ds-play{font:14px var(--ui,\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:38px;border:0;border-radius:8px;transition:background .14s,color .14s;background:var(--green,#1c6455);color:white;height:44px;width:44px;border-radius:50%}.ds-play:hover{background:#134e41}.ds-play:focus-visible{outline:2px solid #418d7a;outline-offset:1px}"
+    },
+    {
+      "name": "搜索曲谱",
+      "kind": "input",
+      "refersTo": "search",
+      "description": "按曲名、作曲家或编号筛选。",
+      "html": "<label class=\"ds-search\"><svg aria-hidden=\"true\" width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 5 5\"/></svg><input type=\"search\" aria-label=\"搜索曲谱\" placeholder=\"搜索曲名、作曲家或编号\"></label>",
+      "css": ".ds-search{display:flex;align-items:center;gap:7px;padding:0 11px;height:41px;background:#f0f2ee;color:#626c66;border-radius:9px}.ds-search:focus-within{outline:2px solid var(--green,#1c6455)}.ds-search input{font:14px var(--ui,\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif);font-size:13px;border:none;background:none;outline:none;flex:1;min-width:0;color:var(--ink,#222e2b);caret-color:var(--green,#1c6455)}.ds-search input::placeholder{color:var(--muted,#636d68)}"
+    },
+    {
+      "name": "曲库分类",
+      "kind": "nav",
+      "refersTo": "nav-current",
+      "description": "选中分类的数量靠右。",
+      "html": "<button class=\"ds-nav-current\" aria-pressed=\"true\"><svg aria-hidden=\"true\" width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4v16M8 4v16m4-15 4-1 4 15-4 1z\"/></svg>全部曲谱<span>9</span></button>",
+      "css": ".ds-nav-current{font:14px var(--ui,\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:38px;border:0;border-radius:8px;transition:background .14s,color .14s;background:var(--wash,#e2eee8);color:var(--green,#1c6455);width:100%;justify-content:start;gap:13px;height:41px;padding:0 13px;font-weight:600}.ds-nav-current:hover{background:var(--wash,#e2eee8)}.ds-nav-current:focus-visible{outline:2px solid #418d7a;outline-offset:1px}.ds-nav-current span{margin-left:auto;font-size:13px}"
+    },
+    {
+      "name": "当前曲目",
+      "kind": "custom",
+      "refersTo": "piece-current",
+      "description": "封面、曲名与作者。",
+      "html": "<button class=\"ds-piece-current\" aria-current=\"true\"><svg width=\"42\" height=\"53\" viewBox=\"0 0 64 80\" aria-hidden=\"true\"><rect width=\"64\" height=\"80\" fill=\"#d6dfc9\"/><circle cx=\"25\" cy=\"24\" r=\"12\" fill=\"#fff0bb\"/><path fill=\"#72988b\" opacity=\"1\" d=\"M0 42Q18 18 36 40T72 30V84H0Z\"/><path fill=\"#245c50\" opacity=\"0.56\" d=\"M0 51Q18 33 36 49T72 38V84H0Z\"/><path fill=\"#245c50\" opacity=\"1\" d=\"M0 60Q18 48 36 58T72 46V84H0Z\"/><path stroke=\"#fff0bb\" fill=\"none\" opacity=\".5\" d=\"M-3 46Q20 37 34 50T70 40\"/><path stroke=\"#fff0bb\" fill=\"none\" opacity=\".5\" d=\"M-3 50Q20 42 34 54T70 44\"/><path stroke=\"#fff0bb\" fill=\"none\" opacity=\".5\" d=\"M-3 54Q20 47 34 58T70 48\"/><path stroke=\"#fff0bb\" fill=\"none\" opacity=\".5\" d=\"M-3 58Q20 52 34 62T70 52\"/><path stroke=\"#fff0bb\" fill=\"none\" opacity=\".5\" d=\"M-3 62Q20 57 34 66T70 56\"/><path stroke=\"#fff0bb\" fill=\"none\" opacity=\".5\" d=\"M-3 66Q20 62 34 70T70 60\"/><path stroke=\"#fff0bb\" fill=\"none\" opacity=\".5\" d=\"M-3 70Q20 67 34 74T70 64\"/><path d=\"M4 0V80\" stroke=\"#182722\" opacity=\".25\" stroke-width=\"2\"/></svg><span><b>C 大调前奏曲</b><small>巴赫 · BWV 846</small></span><svg aria-hidden=\"true\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 17V5l10-2v12M10 17a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0M20 15a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0\"/></svg></button>",
+      "css": ".ds-piece-current{font:14px var(--ui,\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:38px;border:0;border-radius:8px;transition:background .14s,color .14s;background:var(--wash,#e2eee8);color:var(--green,#1c6455);width:100%;justify-content:start;gap:13px;min-height:72px;padding:10px 12px;text-align:left}.ds-piece-current:hover{background:var(--wash,#e2eee8)}.ds-piece-current:focus-visible{outline:2px solid #418d7a;outline-offset:1px}.ds-piece-current svg:first-child{border-radius:3px;box-shadow:0 2px 4px #2724151a}.ds-piece-current span{flex:1;min-width:0}.ds-piece-current b,.ds-piece-current small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-piece-current b{font-weight:550;margin-bottom:6px}.ds-piece-current small{font-size:12px}"
+    },
+    {
+      "name": "谱层开关",
+      "kind": "button",
+      "refersTo": "toggle",
+      "description": "勾选后显示相应谱层。",
+      "html": "<button class=\"ds-toggle\" aria-pressed=\"true\"><i><svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5L20 6\"/></svg></i>简谱</button>",
+      "css": ".ds-toggle{font:14px var(--ui,\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:38px;border:0;border-radius:8px;transition:background .14s,color .14s;background:none;color:var(--muted,#636d68);padding:0 10px}.ds-toggle:hover{background:#ebeee8}.ds-toggle:focus-visible{outline:2px solid #418d7a;outline-offset:1px}.ds-toggle i{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1px #a4aba5;color:transparent}.ds-toggle[aria-pressed=true]{color:var(--green,#1c6455)}.ds-toggle[aria-pressed=true] i{color:white;background:var(--green,#1c6455);box-shadow:none}"
+    }
+  ],
+  "narrative": {
+    "northStar": "琴架上的批注谱",
+    "overview": "一张象牙白谱纸占据阅读区。曲名、速度和作者沿用纸质乐谱的层次，双手的简谱和指法紧贴各自的谱表。\n\n曲库用小幅几何封面帮助辨曲。工具栏保持轻薄，翻阅长谱时，演奏者随时能切换标注或调整练习速度。",
+    "keyCharacteristics": [
+      "两手分列，三种记号逐音对齐。",
+      "目录靠封面辨曲，谱面靠留白分组。",
+      "上方切换谱层，下方控制试听。"
+    ],
+    "rules": [
+      {
+        "name": "The Notation Rule",
+        "body": "开关的勾选底色与对应谱层呼应，同时保留文字和勾号。",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "**Do** 保持同一音符、简谱和指法的横向位置一致。",
+      "**Do** 为键盘焦点保留清晰的轮廓。"
+    ],
+    "donts": [
+      "**Don't** 把曲目的封面配色带到谱层开关。",
+      "**Don't** 在原样展示的导入文件上显示自动标注或试听控件。"
+    ]
+  }
+}
