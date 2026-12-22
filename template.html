@@ -35,6 +35,7 @@
 </article></div>
 <footer><div class="transport"><button id="restart" title="回到开头" data-i="back"></button><button id="play" title="播放" data-i="play"></button><button id="next" title="下一小节" data-i="next"></button></div>
 <div class="track"><span id="elapsed"></span><input id="seek" aria-label="播放进度" type="range" min="0" step=".001" value="0"><span id="duration"></span></div>
+<button id="section" title="小节定位与循环" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l4 4-4 4M20 7H7a4 4 0 0 0-4 4m5 10-4-4 4-4m-4 4h13a4 4 0 0 0 4-4"/></svg><span>选段</span></button>
 <button id="hands" title="选择试听声部"><i data-i="piano"></i><span>双手</span></button><span class="rule"></span><button id="speed" title="练习速度"></button></footer>
 </main>
 <dialog><div id="dialogHead"><h2></h2><button title="关闭" data-i="x" id="close"></button></div><div id="body"></div></dialog>
@@ -42,4 +43,5 @@
 <input type="file" id="restore" hidden accept=".json">
 <div id="notice" role="status"></div>
 <script>const catalog=/*DATA*/;
+/*PRACTICE*/
 /*JS*/</script></body></html>

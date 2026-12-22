@@ -38,8 +38,9 @@ def main():
 
     run(PYTHON, "tablet.pyz", "--test")
     run("node", "--check", "app.js")
-    for suite in ("check", "test", "in-love", "modes"):
+    for suite in ("check", "test", "in-love", "modes", "practice"):
         run("node", f"tests/{suite}.cjs")
+    run("node", "web/package.cjs")
     if task == "release":
         run("node", "print.cjs")
         run(PYTHON, "pdfs.py")

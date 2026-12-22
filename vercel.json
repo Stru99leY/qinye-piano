@@ -1,0 +1,4 @@
+{
+  "git": { "deploymentEnabled": false },
+  "buildCommand": "node -e \"throw Error('Deploy only the tested production branch')\""
+}

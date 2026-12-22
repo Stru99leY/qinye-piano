@@ -284,7 +284,7 @@ async function openScore(s){
  $('#author').textContent=s.author;body.classList.toggle('file',!!s.file);
  $('#meta').innerHTML=s.file?s.type.toUpperCase():'<b>1 = C</b><i></i><b>'+s.meter+'</b><i></i>'+s.tempo+'　 ♩ = '+s.bpm;
  $('#credit').textContent=s.file?'原文件 · 不含自动转谱':'固定唱名 1 = C4　 ·　 圈内为建议指法　 ·　 '+(s.id=='bach'?'Mutopia · CC0':'Craig Stuart Sapp'+(s.author=='莫扎特'?' · 改编依 CC BY-NC-SA 4.0 许可':''))+'　 ·　 Verovio';
- music.replaceChildren();notes=[];lines=[];resize(1);reader.scrollTo(0,0);
+ music.replaceChildren();notes=[];lines=[];rows=[];loop=null;resize(1);reader.scrollTo(0,0);
  if(s.file){
  objectURL=URL.createObjectURL(s.file);
  music.innerHTML=(s.type=='pdf'?'<iframe title="PDF 乐谱" src="'+objectURL+'"></iframe>':'<img alt="导入的乐谱" src="'+objectURL+'">')+'<p><a target="_blank" rel="noopener" href="'+objectURL+'">单独打开原文件</a></p>';return
@@ -329,59 +329,148 @@ function progress(){
  $('#seek').value=beat;$('#seek').style.setProperty('--pct',100*beat/total+'%');
  $('#speed').textContent='♩ = '+(inLove()&&beat>=128?Math.round(rate/.87):rate)
 }
+let rows=[], loop=null, countIn=false, countdown=0, lastSaved=-1;
+const handNames=['右手','左手','双手'];
+const bounds=()=>loop ? [rows[loop.first].start,rows[loop.last].end] : [0,total];
+function checkpoint(force=false){
+ if(!rows.length || !current || current.file || !notes.length)return;
+ const pos=practice.locate(rows,beat);
+ if(!force && pos===lastSaved)return;
+ lastSaved=pos;
+ current.practice=practice.write(rows,beat,hand,loop,countIn);
+ save()
+}
+function sectionLabel(){
+ const text=loop ? rows[loop.first].label+(loop.first===loop.last?'':'–'+rows[loop.last].label) : '选段';
+ $('#section span').textContent=text;
+ $('#section').setAttribute('aria-pressed',String(!!loop));
+ $('#section').title=loop?'循环 '+text+' 小节，点击修改':'定位或循环播放小节';
+ $('#section').setAttribute('aria-label',$('#section').title);
+ $('#restart').title=loop?'回到选段开头':'回到开头';
+ $('#restart').setAttribute('aria-label',$('#restart').title)
+}
 function startPlayer(){
- total=current.duration;beat=0;rate=current.rate||current.bpm;
- $('#seek').max=total;lastLine=-1;hand=2;$('#hands span').textContent='双手';progress()
+ total=current.duration;rate=current.rate||current.bpm;
+ rows=practice.measures(notes,total);
+ ({beat,hand,loop,countIn}=practice.read(current.practice,rows));
+ $('#seek').max=total;lastLine=-1;lastSaved=-1;
+ $('#hands span').textContent=handNames[hand];sectionLabel();progress();
+ if(beat>0 || loop)mark(notes.findLast(n=>n.t<=beat));
+}
+function mute(){
+ voices.forEach(v=>{try{v.stop()}catch{}});voices.clear();
 }
 function stop(){
- clearInterval(loopTimer);playing=false;voices.forEach(v=>{try{v.stop()}catch{}});voices.clear();
+ clearInterval(loopTimer);if(playing)checkpoint(true);
+ playing=false;mute();countdown=0;
  $('#play').innerHTML=icon('play');$('#play').title='播放';$('#play').setAttribute('aria-label','播放')
 }
-function play(){
+function play(prepare=true){
  if(current.file||!notes.length)return;
  if(playing){stop();return}
- if(beat>=total-.001)beat=0;
- const context=audio();base=context.currentTime-elapsed(beat);
- index=notes.findIndex(n=>n.t>=beat-.025);if(index<0)index=notes.length;
+ const [a,b]=bounds();
+ if(beat<a||beat>=b-.001)beat=a;
+ const context=audio();
+ const secondsPerBeat=60/rate*(inLove()&&beat>=128 ? .87 : 1);
+ const lead=countIn&&prepare?4*secondsPerBeat:0;
+ const start=context.currentTime+lead;
+ if(lead)for(let i=0;i<4;i++)tone(i?76:83,.11,i*secondsPerBeat,.08);
+ base=start-elapsed(beat);
  let last=-1;
+ const reset=()=>{
+   index=notes.findIndex(n=>n.t>=Math.max(a,beat-.025));
+   if(index<0)index=notes.length;
+   last=-1;lastLine=-1;
+ };
+ reset();
  const tick=()=>{
- beat=Math.min(total,atSeconds(context.currentTime-base));
- while(index<notes.length&&elapsed(notes[index].t)<=elapsed(beat)+.1){
- const n=notes[index++];
- if(!n.tie&&(hand==2||n.h==hand))tone(n.p,elapsed(n.end)-elapsed(n.t),Math.max(0,elapsed(n.t)-elapsed(beat)),n.h?.075:.105)
- }
- const n=notes.findLast(a=>a.t<=beat+.003&&(hand==2||a.h==hand));
- if(n&&n.t!==last){mark(n);last=n.t}
- progress();if(beat>=total){stop();clearMark()}
+   const now=context.currentTime;
+   if(now<start){
+     countdown=Math.min(4,Math.ceil((start-now)/secondsPerBeat));
+     $('#play').textContent=countdown;
+     return
+   }
+   if(countdown){countdown=0;$('#play').innerHTML=icon('pause')}
+   let time=now-base;
+   if(time>=elapsed(b)){
+     if(!loop){beat=total;progress();stop();clearMark();return}
+     const period=elapsed(b)-elapsed(a);
+     time=elapsed(a)+(time-elapsed(b))%period;
+     base=now-time;beat=a;mute();reset()
+   }
+   beat=Math.max(a,atSeconds(time));
+   while(index<notes.length&&notes[index].t<b&&elapsed(notes[index].t)<=time+.1){
+     const n=notes[index++];
+     if((!n.tie||n.t===a)&&(hand==2||n.h==hand))
+       tone(n.p,elapsed(Math.min(b,n.end))-elapsed(n.t),Math.max(0,elapsed(n.t)-time),n.h?.075:.105)
+   }
+   const n=notes.findLast(n=>n.t>=a&&n.t<b&&n.t<=beat+.003&&(hand==2||n.h==hand));
+   if(n&&n.t!==last){mark(n);last=n.t}
+   progress();checkpoint()
  };
  playing=true;$('#play').innerHTML=icon('pause');$('#play').setAttribute('aria-label','暂停');$('#play').title='暂停';loopTimer=setInterval(tick,28);tick()
 }
 function seek(q){
  const resume=playing;stop();beat=Math.min(total,Math.max(0,q));lastLine=-1;
- mark(notes.findLast(n=>n.t<=beat));progress();if(resume)play()
+ const [a,b]=bounds();
+ if(loop&&(beat<a||beat>=b)){loop=null;sectionLabel()}
+ mark(notes.findLast(n=>n.t<=beat));progress();checkpoint(true);if(resume)play(false)
 }
-$('#play').onclick=play;$('#restart').onclick=()=>{seek(0);reader.scrollTo(0,0)};
-$('#next').onclick=()=>{const m=notes.findLast(n=>n.t<=beat+.001)?.m;seek(notes.find(n=>n.t>beat+.001&&n.m!=m)?.t??0)};
+$('#play').onclick=()=>play();
+$('#restart').onclick=()=>{seek(bounds()[0]);if(!loop)reader.scrollTo(0,0)};
+$('#next').onclick=()=>{
+ const next=practice.locate(rows,beat)+1;
+ seek(next>=(loop?loop.last+1:rows.length)?bounds()[0]:rows[next].start)
+};
 $('#seek').oninput=e=>seek(+e.target.value);
+$('#section').onclick=()=>{
+ if(!rows.length)return;
+ stop();
+ const pos=practice.locate(rows,beat);
+ const options=rows.map((r,i)=>'<option value="'+i+'">'+r.label+'</option>').join('');
+ dialog('小节练习','<p>当前位置 · '+rows[pos].label+'　共 '+rows.length+' 段</p>'+
+ '<div class="row measures"><label>开始小节<select id="beginBar">'+options+'</select></label><span>至</span><label>结束小节<select id="endBar">'+options+'</select></label></div>'+
+ '<label class="lead"><input type="checkbox" id="countIn">播放前预备四拍</label>'+
+ '<p>包含结束小节。重新打开时会记住进度和声部。</p>'+
+ '<div class="row"><button id="gotoBar">仅定位</button><button class="primary" id="applyLoop">循环播放</button></div>'+
+ (loop?'<button id="removeLoop">退出循环</button>':''));
+ const first=$('#beginBar'),last=$('#endBar'),lead=$('#countIn');
+ first.value=loop?.first??pos;
+ last.value=loop?.last??Math.min(pos+3,rows.length-1);
+ lead.checked=countIn;
+ first.onchange=()=>{if(+first.value>+last.value)last.value=first.value};
+ last.onchange=()=>{if(+last.value<+first.value)first.value=last.value};
+ lead.onchange=()=>{countIn=lead.checked;checkpoint(true)};
+ function apply(range,q){
+   loop=range;sectionLabel();closeDialog();seek(q);
+ }
+ $('#gotoBar').onclick=()=>apply(null,rows[first.value].start);
+ $('#applyLoop').onclick=()=>{
+   apply({first:+first.value,last:+last.value},rows[first.value].start);play()
+ };
+ if(loop)$('#removeLoop').onclick=()=>apply(null,beat)
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
+window.addEventListener('pagehide',()=>{if(playing)stop()});
 $('#hands').onclick=()=>{
  dialog('试听声部','<p>按上、下谱表分手试听。跨谱表乐句以谱面为准。</p>'+['右手','左手','双手'].map((s,i)=>'<button class="'+(i==hand?'primary':'')+'">'+s+'</button>').join(''));
  $$('#body button').forEach((b,i)=>b.onclick=()=>{hand=i;$('#hands span').textContent=b.textContent;closeDialog();seek(beat)})
 };
 $('#speed').onclick=()=>{
- dialog('练习速度','<label>每分钟 <b id="bpm">'+rate+'</b> 个四分音符<input id="tempo" type="range" min="20" max="200" value="'+rate+'"></label><div class="row"><button>半速</button><button>原速</button><button class="primary">确定</button></div>');
+ dialog('练习速度','<label>每分钟 <b id="bpm">'+rate+'</b> 个四分音符<input id="tempo" type="range" min="20" step="0.5" max="200" value="'+rate+'"></label><div class="row"><button>半速</button><button>原速</button><button class="primary">确定</button></div>');
  if(inLove())$('#body').insertAdjacentHTML('afterbegin','<p>设置开头速度。第 33 小节起按 87 → 100 的比例加速。</p>');
  const el=$('#tempo');el.oninput=()=>$('#bpm').textContent=el.value;
- const [half,reset,ok]=$$('#body button');half.onclick=()=>{el.value=Math.round(current.bpm/2);el.oninput()};reset.onclick=()=>{el.value=current.bpm;el.oninput()};ok.onclick=()=>{rate=current.rate=+el.value;save();closeDialog();seek(beat)}
+ const [half,reset,ok]=$$('#body button');half.onclick=()=>{el.value=current.bpm/2;el.oninput()};reset.onclick=()=>{el.value=current.bpm;el.oninput()};ok.onclick=()=>{rate=current.rate=+el.value;save();closeDialog();seek(beat)}
 };
 music.onclick=e=>{
  const id=e.target.closest('[data-id]')?.dataset.id,n=notes.find(a=>a.id==id);
  if(!n)return;
- stop();beat=n.t;mark(n,false);progress();tone(n.p,.85);
+ stop();seek(n.t);tone(n.p,.85);
  const f=current.edits?.[id]??n.f;
  const name=['C','D','E','F','G','A','B'][n.num-1]+({'0':'','1':'♯','-1':'♭','2':'𝄪','-2':'𝄫'})[n.acc]+(n.o+4);
  dialog((n.m=='0'?'弱起':'第 '+n.m+' 小节')+' · '+(n.h?'左手':'右手')+' · '+name,
  (n.tie?'<p>延音线后的音，保持按键即可。</p>':'<p>建议指法，可按手型修改。1 为拇指，5 为小指。</p><div class="row">'+[1,2,3,4,5].map(k=>'<button class="'+(f==k?'primary':'')+'">'+k+'</button>').join('')+'</div><button id="undo">恢复建议指法</button>')+'<button id="from" class="primary">从这里播放</button>');
- $('#from').onclick=()=>{closeDialog();play()};
+ $('#from').onclick=()=>{closeDialog();mute();play()};
  function edit(k){current.edits??={};if(k)current.edits[id]=k;else delete current.edits[id];save();closeDialog();draw(scoreData);mark(n,false)}
  $$('#body .row button').forEach(b=>b.onclick=()=>edit(+b.textContent));if($('#undo'))$('#undo').onclick=()=>edit()
 };
@@ -437,7 +526,11 @@ $('#restore').onchange=async e=>{
  const file=new Blob([Uint8Array.from(atob(s.file.slice(match[0].length)),c=>c.charCodeAt(0))],{type:match[1]});
  r={id:s.id,title:String(s.title),author:String(s.author),file,type:types[file.type]}
  }
- r.fixed=!!s.fixed;r.memo=String(s.memo||'');r.liked=!!s.liked;r.rate=Number.isInteger(s.rate)&&s.rate>=20&&s.rate<=200?s.rate:r.bpm;
+ r.fixed=!!s.fixed;r.memo=String(s.memo||'');r.liked=!!s.liked;r.rate=Number.isInteger(s.rate*2)&&typeof s.rate=='number'&&s.rate>=20&&s.rate<=200?s.rate:r.bpm;
+ if(base&&s.practice?.version===1){
+  const {measure,offset,hand,from,to,countIn}=s.practice;
+  r.practice={version:1,measure,offset,hand,from,to,countIn}
+ }
  r.edits=Object.fromEntries(Object.entries(s.edits||{}).filter(([k,v])=>/^note-[\w-]+$/.test(k)&&[1,2,3,4,5].includes(v)));return r
  });
  dialog('合并备份','<p>将导入 '+restored.length+' 份记录，覆盖同一首曲子的收藏、笔记与指法。其他曲谱保留。</p><button class="primary">确认合并</button>');
