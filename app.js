@@ -31,7 +31,8 @@ function store(action,value){
 }
 async function save(item=current){try{await store('put',item)}catch{notice('浏览器未能保存更改，请导出备份。')}}
 function cover(k){
- const [bg,mid,fg,sun]=['d6dfc9 72988b 245c50 fff0bb','334764 687f99 16263f fff4cd','efd5b0 d39466 973e2a fdf1c9','c7dde2 648fa2 28546b f8eed7','ccc2d6 887699 504669 f5dcbb','ece1b8 b2ad65 696837 fff6d2','c0cdd0 627c82 2e494c f2c9a2','f0cfc4 ca8f84 844438 fff2db','b7c4df 6a83b2 2b4071 fce4ab','dbdfd8 9daf9f 536358 f2f2df'][k].split(' ');
+ const palette=['d6dfc9 72988b 245c50 fff0bb','334764 687f99 16263f fff4cd','efd5b0 d39466 973e2a fdf1c9','c7dde2 648fa2 28546b f8eed7','ccc2d6 887699 504669 f5dcbb','ece1b8 b2ad65 696837 fff6d2','c0cdd0 627c82 2e494c f2c9a2','f0cfc4 ca8f84 844438 fff2db','b7c4df 6a83b2 2b4071 fce4ab','dbdfd8 9daf9f 536358 f2f2df'];
+ const [bg,mid,fg,sun]=palette[k%palette.length].split(' ');
  let art='<rect width="64" height="80" fill="#'+bg+'"/><circle fill="#'+sun+'" cx="'+(k%2?39:25)+'" cy="24" r="12"/>';
  for(let j=0;j<3;j++)art+='<path fill="#'+(j?fg:mid)+'" opacity="'+(j==1?.56:1)+'" d="M0 '+(42+j*9)+' Q18 '+(18+j*15+k*2)+' 36 '+(40+j*9)+' T72 '+(30+j*8)+' V84H0Z"/>';
  for(let j=0;j<7;j++)art+='<path stroke="#'+sun+'" fill="none" opacity=".5" d="M-3 '+(46+j*4)+'Q20 '+(37+j*5)+' 34 '+(50+j*4)+'T70 '+(40+j*4)+'"/>';

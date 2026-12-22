@@ -1,7 +1,6 @@
 """Create the offline edition. Python 3.11, verovio 6.4.1, lxml."""
 import base64, gzip, json, re, sys, math, itertools
 from pathlib import Path
-sys.path.insert(0,'.build/libs')
 from lxml import etree as ET
 import verovio, in_love
 
@@ -85,12 +84,14 @@ def generate(item):
     raw=re.sub(r'^\*Ipiano.*$|^\*MM\d+.*$','',raw,flags=re.M)
     t=verovio.toolkit()
     t.setOptions(dict(pageWidth=1550,pageHeight=6000,spacingStaff=10,spacingSystem=14,spacingLinear=.34,spacingNonLinear=.62,footer='none',header='none',svgViewBox=True,adjustPageHeight=True,mnumInterval=0))
-    assert t.loadData(raw)
+    if not t.loadData(raw):
+        raise ValueError(f"{key}: 无法载入底谱")
     times=t.renderToTimemap()
     if key=='in-love':
         # Keep repeat signs on paper. Play one traversal as for the other pieces.
         linear=verovio.toolkit()
-        assert linear.loadData(re.sub(r'(?<=[0-9])[:|!]+','',raw))
+        if not linear.loadData(re.sub(r'(?<=[0-9])[:|!]+','',raw)):
+            raise ValueError("In Love: 无法生成顺序试听时间表")
         times=linear.renderToTimemap()
         assert times[-1]['qstamp']==224
     starts={};ends={}
@@ -172,9 +173,10 @@ def generate(item):
             if items:systems.append(dict(svg=body,notes=items))
     missing=[i for i,n in info.items() if 'p' in n and i not in seen]
     print(key,len(systems),len(seen),'missing',len(missing),'silent',sum('p' in n and n.get('t') is None for n in info.values()),'duration',times[-1]['qstamp'],'bars',systems[-1]['notes'][-1]['m'],flush=True)
+    if missing or any(n.get('t') is None or n.get('end') is None for n in info.values() if 'p' in n):
+        raise ValueError(f"{key}: 有缺失位置或时间的音符，请检查底谱")
     if key=='in-love':
         url='https://jp.everyonepiano.com/Stave-2178.html'
-        assert not missing
         for n in info.values():
             if 'p' in n:
                 assert (int(n['m'])-1)*4<=n['t']<int(n['m'])*4 and n['t']<n['end']
@@ -184,6 +186,8 @@ def pack(obj):
     return base64.b64encode(gzip.compress(json.dumps(obj,separators=(',',':'),ensure_ascii=False).encode(),mtime=0)).decode()
 if __name__=='__main__':
     (src/'in-love.krn').write_text(in_love.score(),encoding='utf8')
+    Path('.build').mkdir(exist_ok=True)
+    if len({item[0] for item in catalog})!=len(catalog):
+        raise ValueError("曲目 ID 重复")
     result=[generate(item) for item in catalog]
     Path('.build/scores.json').write_text(json.dumps(result,ensure_ascii=False),encoding='utf8')
-

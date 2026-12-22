@@ -1,19 +1,12 @@
-const {chromium}=require('../.build/node_modules/playwright-core'), assert=require('node:assert/strict'),{pathToFileURL}=require('node:url');
+const {chromium}=require('playwright-core'), assert=require('node:assert/strict'),{pathToFileURL}=require('node:url');
 (async()=>{
 const browser=await chromium.launch({channel:'msedge',args:['--no-proxy-server']});
 try{
 const page=await browser.newPage({hasTouch:true,viewport:{width:1024,height:768}});
 page.setDefaultTimeout(5500);
-await page.goto((process.argv[2]||pathToFileURL(process.cwd()+'/index.html').href)+'#in-love');
-if(process.argv[2]){
- const local=await page.request.get('http://127.0.0.1:18761/');
- const code=(await local.text()).match(/>([0-9]{8})<\/strong>/)[1];
- assert.equal(await page.locator('.nearPitch').count(),0);
- await page.fill('[name=pin]',code);
- await page.click('form button');
- await page.waitForSelector('.nearPitch');
- assert.equal(await page.locator('#original:visible').count(),0);
-}
+await page.goto(pathToFileURL(process.cwd()+'/reader.html').href+'#in-love');
+await page.waitForSelector('#original',{state:'attached'});
+assert(await page.locator('#original').isHidden());
 await page.waitForSelector('.nearPitch');
 assert.equal(await page.locator('.nearPitch').count(),729);
 for(const width of [1366,1100,1024,932,850,768,570,390]){

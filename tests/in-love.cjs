@@ -1,4 +1,4 @@
-const {chromium}=require('../.build/node_modules/playwright-core');
+const {chromium}=require('playwright-core');
 const {pathToFileURL}=require('url'),assert=require('assert'),fs=require('fs');
 (async()=>{
 const browser=await chromium.launch({channel:'msedge'});
@@ -27,8 +27,12 @@ console.log(useKey,count);
 if(!useKey)assert((await page.locator('#speed').innerText()).includes('100'));
 await page.click('#notation')
 }
-const original=await page.evaluate(async()=>{window.open=()=>{};document.querySelector('#original').click();return (await (await fetch(objectURL)).blob()).size});
-assert.equal(original,fs.statSync('sources/In_Love.pdf').size);
+if(fs.existsSync('sources/In_Love.pdf')){
+ const original=await page.evaluate(async()=>{window.open=()=>{};document.querySelector('#original').click();return (await (await fetch(objectURL)).blob()).size});
+ assert.equal(original,fs.statSync('sources/In_Love.pdf').size);
+}else{
+ assert(await page.locator('#original').isHidden());
+}
 await page.evaluate(()=>{seek(0);clearMark()});
 await page.screenshot({path:'.build/July.png'});
 await page.click('#play');await page.waitForTimeout(350);await page.click('#play');

@@ -175,6 +175,10 @@ def launch():
                 assert client.open(control).read()==doc
                 assert client.open(url).read()==client.open(url+'index.html').read()==login()
                 paired=urllib.request.build_opener(urllib.request.ProxyHandler({}),urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+                try:paired.open(url+'pair',data=b'pin=invalid')
+                except urllib.request.HTTPError as e:assert e.code==403
+                else:raise AssertionError('invalid PIN accepted')
+                assert paired.open(url).read()==login()
                 assert paired.open(url+'pair',data=('pin='+pin).encode()).read()==index
                 assert paired.open(url).read()==index and client.open(url).read()==login()
                 for path,data in [('sources/In_Love.pdf',None),('app.js',None),('stop/'+nonce,b''),('../tablet.pyz',None)]:
