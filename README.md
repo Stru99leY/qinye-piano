@@ -2,7 +2,9 @@
 
 [使用说明和曲目来源](使用说明.md) · [版本路线图](docs/ROADMAP.md) · [产品定位](PRODUCT.md) · [设计规范](DESIGN.md)
 
-琴页将简谱数字、五线谱和建议指法对到同一张谱上。当前内置十首曲目，支持两种读谱排版、分手试听、个人指法、笔记、收藏、原件导入和备份。下一版优先做按小节续练与选段循环。
+琴页将简谱数字、五线谱和建议指法对到同一张谱上。当前内置十首曲目，支持两种读谱排版、分手试听、个人指法、笔记、收藏、原件导入和备份。0.2 测试版加入按小节续练、选段循环和预备拍。
+
+[线上阅谱](https://qinye-piano.vercel.app) · [GitHub Actions](https://github.com/Stru99leY/qinye-piano/actions) · [发布与回退](docs/DEPLOYMENT.md)
 
 ## 开始练琴
 
@@ -35,6 +37,8 @@ python -X utf8 project.py build
 | `sources/`、`in_love.py` | 电子底谱、手工转录与校订。《In Love》的 56 小节可从源码重建 |
 | `build.py` | 曲目清单、Verovio 排版、音符时间和位置、建议指法，输出到 `.build/scores.json` |
 | `template.html`、`style.css`、`app.js` | 读谱、试听和本地谱库。保持曲目 ID、音符映射与现有 `QinYe1` 数据兼容 |
+| `practice.js`、`tests/practice.cjs` | 按书写顺序建立小节时间表，保存练习进度，测试区间切换、变速和续练 |
+| `web/`、`.github/workflows/ci.yml` | 生成受密码保护的线上版，执行持续集成和发布检查 |
 | `pack.py`、`pack_tablet.py`、`tablet.py` | 离线网页、二维码、配对及局域网只读服务 |
 | `print.cjs`、`pdfs.py`、`pack_zip.py` | 打印、合订和打包。只纳入本次打印清单中的分曲文件 |
 | `tests/` | 用独立的 Edge 测试环境检查谱面、播放、导入和备份，逐音验证《In Love》两种唱名，模拟平板切换排版 |
