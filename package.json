@@ -1,15 +1,18 @@
 {
   "name": "qinye-piano",
-  "version": "0.2.0-beta.1",
+  "version": "0.2.0-beta.2",
   "private": true,
   "description": "琴页 · 个人钢琴谱库和三合一练习谱",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=22.3.0"
+  },
   "scripts": {
     "build": "python -X utf8 project.py build",
     "test": "python -X utf8 project.py test",
     "release": "python -X utf8 project.py release"
   },
   "devDependencies": {
+    "pdfjs-dist": "5.4.624",
     "playwright-core": "1.66.1"
   }
 }

@@ -17,7 +17,7 @@
 <nav><button id="all" aria-pressed="true"><i data-i="lib"></i>全部曲谱<span></span></button><button id="fav"><i data-i="heart"></i>我的收藏<span></span></button><button id="mine"><i data-i="folder"></i>本地导入<span></span></button></nav>
 <div class="sort">曲目<button id="sort">默认排序<i data-i="sort"></i></button></div>
 <div id="list"></div>
-<div class="add"><button id="upload"><i data-i="plus"></i>导入曲谱</button></div>
+<div class="add"><button id="upload"><i data-i="plus"></i>导入曲谱</button><button id="discover"><i data-i="search"></i>找谱</button></div>
 </aside>
 <main>
 <div class="tools">
@@ -41,6 +41,7 @@
 <dialog><div id="dialogHead"><h2></h2><button title="关闭" data-i="x" id="close"></button></div><div id="body"></div></dialog>
 <input type="file" id="files" hidden multiple accept="image/jpeg,image/png,image/webp,application/pdf">
 <input type="file" id="restore" hidden accept=".json">
+<input type="file" id="scanFile" hidden accept=".pdf,image/png,image/jpeg,image/webp">
 <div id="notice" role="status"></div>
 <script>const catalog=/*DATA*/;
 /*PRACTICE*/

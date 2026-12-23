@@ -39,12 +39,12 @@ function cover(k){
  return '<svg viewBox="0 0 64 80" aria-hidden="true">'+art+'<path d="M4 0V80" stroke="#182722" opacity=".25" stroke-width="2"/></svg>'
 }
 function refresh(){
- const match=(s,k)=>k=='all'||(k=='fav'?s.liked:s.file);
+ const match=(s,k)=>k=='all'||(k=='fav'?s.liked:s.file||s.source);
  for(const b of $$('nav button')){b.setAttribute('aria-pressed',filter==b.id);b.querySelector('span').textContent=library.filter(s=>match(s,b.id)).length}
  const q=$('#search').value.trim().toLowerCase().replace(/\s/g,'');
  let list=library.filter(s=>match(s,filter)&&[s.title,s.author,s.opus,s.en,s.key].join('').toLowerCase().replace(/\s/g,'').includes(q));
  if(sortMode)list.sort((a,b)=>sortMode==1?(b.last||0)-(a.last||0):a.author.localeCompare(b.author,'zh-CN'));
- $('#list').innerHTML=list.map(s=>'<button class="piece" data-key="'+s.id+'" aria-current="'+(s==current)+'">'+cover(s.file?9:catalog.findIndex(c=>c.id==s.id))+'<span><b>'+escapeText(s.title)+'</b><small>'+escapeText(s.author+(s.opus?' · '+s.opus:''))+'</small></span>'+(s==current?'<i>'+icon('note')+'</i>':s.liked?'<i class="liked">'+icon('heart')+'</i>':'')+'</button>').join('')||'<div class="empty">'+(q?'没有找到曲谱<br>换个关键词试试':filter=='fav'?'点击谱面右上角的心形按钮<br>把常练的曲子放在这里':'可导入 PDF、PNG、JPG 或 WebP<br>保留原文件版式')+'</div>';
+ $('#list').innerHTML=list.map(s=>'<button class="piece" data-key="'+s.id+'" aria-current="'+(s==current)+'">'+cover(s.file||s.source?9:catalog.findIndex(c=>c.id==s.id))+'<span><b>'+escapeText(s.title)+'</b><small>'+escapeText(s.author+(s.opus?' · '+s.opus:''))+'</small></span>'+(s==current?'<i>'+icon('note')+'</i>':s.liked?'<i class="liked">'+icon('heart')+'</i>':'')+'</button>').join('')||'<div class="empty">'+(q?'没有找到曲谱<br>换个关键词试试':filter=='fav'?'点击谱面右上角的心形按钮<br>把常练的曲子放在这里':'可导入 PDF、PNG、JPG 或 WebP<br>保留原文件版式')+'</div>';
  if(current){$('#heart').setAttribute('aria-pressed',!!current.liked);$('#heart').title=current.liked?'取消收藏':'加入收藏';$('#heart').setAttribute('aria-label',$('#heart').title)}
 }
 $('#list').onclick=e=>{const b=e.target.closest('.piece');if(b)openScore(library.find(s=>s.id==b.dataset.key))};
@@ -193,13 +193,13 @@ function digit(n,y){
  const {x,id,d,dot}=n;
  const o=(n.o||0)+(movable()&&n.num>=6?1:0);
  const number=movable()&&n.num?(n.num+1)%7+1:n.num;
- const hold=n.tie&&!inLove();
+ const hold=n.tie&&!inLove()&&!current.source;
  let num=svgText(x,y+120,hold?'–':number||0,n.p?'':'restnum');
  if(n.acc&&!hold&&!movable())num+=svgText(x-190,y+55,({'1':'♯','-1':'♭','2':'𝄪','-2':'𝄫'})[n.acc],'acc');
  const bars=Math.max(0,Math.round(Math.log2(d/4)));
  for(let i=0;i<bars;i++)num+='<path d="M'+(x-145)+' '+(y+178+i*45)+'h290" stroke="currentColor" stroke-width="23"/>';
  for(let i=0;i<Math.abs(o)&&!hold;i++)num+='<circle cx="'+x+'" cy="'+(y+Math.sign(-o)*(208+i*64+(o<0?bars*45:0)))+'" r="27"/>';
- if(n.tie&&inLove())num='<g fill="#737976" color="#737976">'+num+'</g>';
+ if(n.tie&&(inLove()||current.source))num='<g fill="#737976" color="#737976">'+num+'</g>';
  for(let i=0;i<(inLove()&&d<=2?0:dot);i++)num+='<circle cx="'+(x+155+64*i)+'" cy="'+(y+65)+'" r="24"/>';
  const f=current.edits?.[id]??n.f;
  const fy=y+(n.h?1:-1)*545;
@@ -244,7 +244,7 @@ function draw(score){
    n.scale=Math.min(1,minGap/(n.acc?445:385));
    markup+=digit(n,n.ay);
    if(!n.p||n.d>2||n.tuplet)continue;
-   const count=4/n.d*(inLove()&&n.dot?1.5:1),edge=barX[measures.findIndex(([m])=>m===n.m)]||14480;
+   const count=4/n.d*((inLove()||current.source)&&n.dot?1.5:1),edge=barX[measures.findIndex(([m])=>m===n.m)]||14480;
    for(let j=1;j<count;j++){
      const next=data.find(a=>a.m===n.m&&a.t!=null&&Math.abs(a.t-n.t-j)<.001);
      const dx=next?.x??n.x+(edge-n.x)*j/count;
@@ -288,6 +288,12 @@ async function openScore(s){
  if(s.file){
  objectURL=URL.createObjectURL(s.file);
  music.innerHTML=(s.type=='pdf'?'<iframe title="PDF 乐谱" src="'+objectURL+'"></iframe>':'<img alt="导入的乐谱" src="'+objectURL+'">')+'<p><a target="_blank" rel="noopener" href="'+objectURL+'">单独打开原文件</a></p>';return
+ }
+ if(s.source){
+   await document.fonts.load('800px Leipzig');if(token!==loadToken)return;
+   $('#meta').textContent='1 = '+s.key+'　'+s.meter+'　♩ = '+s.bpm;
+   $('#credit').textContent='校对版 · '+(s.source.left?'双手':'单旋律')+' · 绿色数字按输入调号显示 · 指法为建议';
+   scoreData=numbered.compile(s.source).score;draw(scoreData);startPlayer();return
  }
  const binary=Uint8Array.from(atob(catalog.find(c=>c.id==s.id).data),c=>c.charCodeAt(0));
  const stream=new Blob([binary]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -467,7 +473,7 @@ music.onclick=e=>{
  if(!n)return;
  stop();seek(n.t);tone(n.p,.85);
  const f=current.edits?.[id]??n.f;
- const name=['C','D','E','F','G','A','B'][n.num-1]+({'0':'','1':'♯','-1':'♭','2':'𝄪','-2':'𝄫'})[n.acc]+(n.o+4);
+ const name=current.source?['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][n.p%12]+(Math.floor(n.p/12)-1):['C','D','E','F','G','A','B'][n.num-1]+({'0':'','1':'♯','-1':'♭','2':'𝄪','-2':'𝄫'})[n.acc]+(n.o+4);
  dialog((n.m=='0'?'弱起':'第 '+n.m+' 小节')+' · '+(n.h?'左手':'右手')+' · '+name,
  (n.tie?'<p>延音线后的音，保持按键即可。</p>':'<p>建议指法，可按手型修改。1 为拇指，5 为小指。</p><div class="row">'+[1,2,3,4,5].map(k=>'<button class="'+(f==k?'primary':'')+'">'+k+'</button>').join('')+'</div><button id="undo">恢复建议指法</button>')+'<button id="from" class="primary">从这里播放</button>');
  $('#from').onclick=()=>{closeDialog();mute();play()};
@@ -480,20 +486,30 @@ document.addEventListener('keydown',e=>{
  if(e.key=='Escape'&&compact())sidebar(true)
 });
 $('#info').onclick=()=>dialog('怎样读这张谱',current.file?'<p>导入的 PDF 和图片按原样显示。可通过右上角的更多菜单修改曲名、记录练习笔记或删除文件。</p>':
- (inLove()?'<p>首调与原谱一致，无点的 1 是 A♭3。切到固定调后，1 是中央 C，音高不变。灰色数字延续前音，无需重复按键。第 33 小节起加速。</p>':'')+
+ (current.source?'<p>这首练习谱来自校订后的数字。每手只支持一条旋律，简谱按你输入的调号显示。可从更多菜单重新编辑数字。</p>':inLove()?'<p>首调与原谱一致，无点的 1 是 A♭3。切到固定调后，1 是中央 C，音高不变。灰色数字延续前音，无需重复按键。第 33 小节起加速。</p>':'')+
  '<p><b style="color:var(--green)">绿色简谱</b> '+(movable()?'按首调读，1 是降 A。':'按固定唱名读，1 是中央 C。')+'上下点表示升降八度，♯ 和 ♭ 分别升降半音。上下两组数字对应上、下谱表，竖排的音同时弹。</p>'+
  '<p>开启“贴音符”时，绿色数字跟着符头，灰色数字延续前音，时值看五线谱。关闭后简谱上下分行，0 为休止，下划线表示八分、十六分等时值，右侧圆点为附点，短横线表示延长。复杂节奏以五线谱为准。</p>'+
  '<p><b style="color:var(--rust)">橙色圈号</b> 是按音程和手型估算的练习指法，部分乐句已单独编配，未逐音人工审校。点击音符即可试听、修改或从这里练。</p>'+
- '<p>试听使用合成音，按谱面顺序播放一次，不展开反复，不模拟踏板或表情。速度可调。</p><p>'+current.key+' · <a href="'+current.url+'" target="_blank" rel="noopener">查看电子底谱</a><br>'+(inLove()?'据你提供的人人钢琴网双手简谱转录':current.id=='bach'?'Mutopia · S. Rojansky 等，CC0':'Humdrum · Craig Stuart Sapp')+' · Verovio 排版</p>');
+ '<p>试听使用合成音，按谱面顺序播放一次，不展开反复，不模拟踏板或表情。速度可调。</p><p>'+current.key+(current.source?' · 自录练习谱':(' · <a href="'+current.url+'" target="_blank" rel="noopener">查看电子底谱</a><br>'+(inLove()?'据你提供的人人钢琴网双手简谱转录':current.id=='bach'?'Mutopia · S. Rojansky 等，CC0':'Humdrum · Craig Stuart Sapp')))+(current.source?' · 琴页简谱排版':' · Verovio 排版')+'</p>');
 $('#more').onclick=()=>{
  const s=current;
- dialog('曲谱与笔记',(s.file?'<label>曲名<input maxlength="80" id="rename" value="'+escapeText(s.title)+'"></label><label>作曲家<input maxlength="40" id="writer" value="'+escapeText(s.author)+'"></label>':'<p>'+s.title+' · '+s.author+'</p>')+'<label>练习笔记<textarea rows="4" id="memo" placeholder="下次从哪一小节开始练？">'+escapeText(s.memo)+'</textarea></label><button class="primary" id="save">保存</button>'+(s.file?'<button id="remove" class="danger">删除这份曲谱</button>':'<button id="print">打印或另存为 PDF</button>'));
+ dialog('曲谱与笔记',(s.file?'<label>曲名<input maxlength="80" id="rename" value="'+escapeText(s.title)+'"></label><label>作曲家<input maxlength="40" id="writer" value="'+escapeText(s.author)+'"></label>':'<p>'+escapeText(s.title)+' · '+escapeText(s.author)+'</p>')+'<label>练习笔记<textarea rows="4" id="memo" placeholder="下次从哪一小节开始练？">'+escapeText(s.memo)+'</textarea></label><button class="primary" id="save">保存</button>'+(s.file?'<button id="remove" class="danger">删除这份曲谱</button>':'<button id="print">打印或另存为 PDF</button>'));
  $('#save').onclick=()=>{if(s.file){s.title=$('#rename').value.trim()||s.title;s.author=$('#writer').value.trim()||'未知作者';$('h1').textContent=s.title;$('#author').textContent=s.author} s.memo=$('#memo').value;save();refresh();closeDialog()};
- if(s.file)$('#remove').onclick=()=>{dialog('移除曲谱','<p>从本地谱库删除《'+escapeText(s.title)+'》及笔记？原始文件不会受到影响。</p><button class="danger">确认删除</button>');$('#body button').onclick=async()=>{try{await store('delete',s.id);library=library.filter(x=>x!=s);closeDialog();openScore(library[0])}catch{notice('删除失败，请重试')}}};
- else $('#print').onclick=()=>{stop();clearMark();closeDialog();window.print()}
+ if(s.source){
+   $('#body').insertAdjacentHTML('beforeend','<button id="correct">校订数字简谱</button><button id="remove" class="danger">删除这份曲谱</button>');
+   $('#correct').onclick=()=>editNumbers(null,s)
+ }
+ if(!s.file)$('#print').onclick=()=>{stop();clearMark();closeDialog();window.print()};
+ if(s.file||s.source)$('#remove').onclick=()=>{dialog('移除曲谱','<p>从本地谱库删除《'+escapeText(s.title)+'》及笔记？原始文件不会受到影响。</p><button class="danger">确认删除</button>');$('#body button').onclick=async()=>{try{stop();await store('delete',s.id);library=library.filter(x=>x!=s);closeDialog();openScore(library[0])}catch{notice('删除失败，请重试')}}};
+
 };
 const types={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','application/pdf':'pdf'};
-$('#upload').onclick=()=>{dialog('导入曲谱','<p>可多选 PDF、JPG、PNG 和 WebP 文件。导入后保留原谱，可以收藏和添加笔记。图片与 PDF 暂不自动生成三合一谱。</p><button class="primary">选择本地文件</button>');$('#body button').onclick=()=>{closeDialog();$('#files').click()}};
+$('#upload').onclick=importMenu;
+$('#discover').onclick=searchScores;
+$('#scanFile').onchange=e=>{
+ const file=e.target.files[0];e.target.value='';
+ if(file)editNumbers(file)
+};
 $('#files').onchange=async e=>{
  const added=[];
  for(const file of e.target.files){
@@ -520,6 +536,7 @@ $('#restore').onchange=async e=>{
  const restored=data.items.map(s=>{
  const base=catalog.find(c=>c.id===s.id);let r;
  if(base){const {data,...meta}=base;r=meta}
+ else if(s.source)r=importedScore(s.id,s.title,s.source);
  else{
  const match=/^data:(image\/png|image\/jpeg|image\/webp|application\/pdf);base64,/.exec(s.file);
  if(!match||!/^[a-f0-9-]{36}$/.test(s.id))throw Error();
@@ -527,7 +544,7 @@ $('#restore').onchange=async e=>{
  r={id:s.id,title:String(s.title),author:String(s.author),file,type:types[file.type]}
  }
  r.fixed=!!s.fixed;r.memo=String(s.memo||'');r.liked=!!s.liked;r.rate=Number.isInteger(s.rate*2)&&typeof s.rate=='number'&&s.rate>=20&&s.rate<=200?s.rate:r.bpm;
- if(base&&s.practice?.version===1){
+ if((base||r.source)&&s.practice?.version===1){
   const {measure,offset,hand,from,to,countIn}=s.practice;
   r.practice={version:1,measure,offset,hand,from,to,countIn}
  }
@@ -546,7 +563,7 @@ async function init(){
  db=await new Promise((ok,fail)=>{const req=indexedDB.open('QinYe1',1);req.onupgradeneeded=()=>req.result.createObjectStore('items',{keyPath:'id'});req.onsuccess=()=>ok(req.result);req.onerror=fail});
  records=await store('getAll')
  }catch{notice('当前浏览器未开启本地存储，只能临时阅谱。')}
- library=catalog.map(({data,...s})=>({...records.find(r=>r.id==s.id),...s})).concat(records.filter(r=>r.file));
+ library=catalog.map(({data,...s})=>({...records.find(r=>r.id==s.id),...s})).concat(records.filter(r=>r.file||r.source));
  const linked=()=>library.find(s=>s.id===location.hash.slice(1));
  window.onhashchange=()=>{if(linked())openScore(linked())};
  await openScore(linked()||library.slice().sort((a,b)=>(b.last||0)-(a.last||0))[0]);
