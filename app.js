@@ -39,17 +39,18 @@ function cover(k){
  return '<svg viewBox="0 0 64 80" aria-hidden="true">'+art+'<path d="M4 0V80" stroke="#182722" opacity=".25" stroke-width="2"/></svg>'
 }
 function refresh(){
- const match=(s,k)=>k=='all'||(k=='fav'?s.liked:s.file||s.source);
+ const match=(s,k)=>k=='all'||(k=='fav'?s.liked:s.file||s.source||s.sheet);
  for(const b of $$('nav button')){b.setAttribute('aria-pressed',filter==b.id);b.querySelector('span').textContent=library.filter(s=>match(s,b.id)).length}
  const q=$('#search').value.trim().toLowerCase().replace(/\s/g,'');
- let list=library.filter(s=>match(s,filter)&&[s.title,s.author,s.opus,s.en,s.key].join('').toLowerCase().replace(/\s/g,'').includes(q));
+ let list=library.filter(s=>match(s,filter)&&(!$('#stage').value||s.stage===$('#stage').value)&&[s.tags,s.stage,s.title,s.author,s.opus,s.en,s.key].join('').toLowerCase().replace(/\s/g,'').includes(q));
  if(sortMode)list.sort((a,b)=>sortMode==1?(b.last||0)-(a.last||0):a.author.localeCompare(b.author,'zh-CN'));
- $('#list').innerHTML=list.map(s=>'<button class="piece" data-key="'+s.id+'" aria-current="'+(s==current)+'">'+cover(s.file||s.source?9:catalog.findIndex(c=>c.id==s.id))+'<span><b>'+escapeText(s.title)+'</b><small>'+escapeText(s.author+(s.opus?' · '+s.opus:''))+'</small></span>'+(s==current?'<i>'+icon('note')+'</i>':s.liked?'<i class="liked">'+icon('heart')+'</i>':'')+'</button>').join('')||'<div class="empty">'+(q?'没有找到曲谱<br>换个关键词试试':filter=='fav'?'点击谱面右上角的心形按钮<br>把常练的曲子放在这里':'可导入 PDF、PNG、JPG 或 WebP<br>保留原文件版式')+'</div>';
+ $('#list').innerHTML=list.map(s=>'<button class="piece" data-key="'+s.id+'" aria-current="'+(s==current)+'">'+cover(s.file||s.source||s.sheet?9:catalog.findIndex(c=>c.id==s.id))+'<span><b>'+escapeText(s.title)+'</b><small>'+escapeText((s.stage?s.stage+' · ':'')+s.author+(s.opus?' · '+s.opus:''))+'</small></span>'+(s==current?'<i>'+icon('note')+'</i>':s.liked?'<i class="liked">'+icon('heart')+'</i>':'')+'</button>').join('')||'<div class="empty">'+(q?'本地没有匹配的曲谱<br><button id="findMore">去找谱 →</button>':filter=='fav'?'点击谱面右上角的心形按钮<br>把常练的曲子放在这里':'可导入 PDF、PNG、JPG 或 WebP<br>保留原文件版式')+'</div>';
  if(current){$('#heart').setAttribute('aria-pressed',!!current.liked);$('#heart').title=current.liked?'取消收藏':'加入收藏';$('#heart').setAttribute('aria-label',$('#heart').title)}
 }
-$('#list').onclick=e=>{const b=e.target.closest('.piece');if(b)openScore(library.find(s=>s.id==b.dataset.key))};
+$('#list').onclick=e=>{if(e.target.id==='findMore')return searchScores($('#search').value);const b=e.target.closest('.piece');if(b)openScore(library.find(s=>s.id==b.dataset.key))};
 $('#search').oninput=refresh;
 $$('nav button').forEach(b=>b.onclick=()=>{filter=b.id;$('#search').value='';refresh()});
+$('#stage').onchange=refresh;
 $('#sort').onclick=()=>{sortMode=(sortMode+1)%3;$('#sort').innerHTML=['默认排序','最近打开','按作曲家'][sortMode]+icon('sort');refresh()};
 $('#heart').onclick=()=>{current.liked=!current.liked;save();refresh()};
 function sidebar(hide){body.classList.toggle('hideSide',hide)}
@@ -189,19 +190,20 @@ function layout(){
 function svgText(x,y,val,c=''){return '<text class="'+c+'" x="'+x+'" y="'+y+'">'+val+'</text>'}
 const inLove=()=>current?.id==='in-love';
 const movable=()=>inLove()&&!current.fixed;
-function digit(n,y){
+function digit(n,y,preview=false){
+ const relative=!preview&&movable();
  const {x,id,d,dot}=n;
- const o=(n.o||0)+(movable()&&n.num>=6?1:0);
- const number=movable()&&n.num?(n.num+1)%7+1:n.num;
- const hold=n.tie&&!inLove()&&!current.source;
+ const o=(n.o||0)+(relative&&n.num>=6?1:0);
+ const number=relative&&n.num?(n.num+1)%7+1:n.num;
+ const hold=n.tie&&!preview&&!inLove()&&!current.source&&!current.sheet;
  let num=svgText(x,y+120,hold?'–':number||0,n.p?'':'restnum');
- if(n.acc&&!hold&&!movable())num+=svgText(x-190,y+55,({'1':'♯','-1':'♭','2':'𝄪','-2':'𝄫'})[n.acc],'acc');
+ if(n.acc&&!hold&&!relative)num+=svgText(x-190,y+55,({'1':'♯','-1':'♭','2':'𝄪','-2':'𝄫'})[n.acc],'acc');
  const bars=Math.max(0,Math.round(Math.log2(d/4)));
  for(let i=0;i<bars;i++)num+='<path d="M'+(x-145)+' '+(y+178+i*45)+'h290" stroke="currentColor" stroke-width="23"/>';
  for(let i=0;i<Math.abs(o)&&!hold;i++)num+='<circle cx="'+x+'" cy="'+(y+Math.sign(-o)*(208+i*64+(o<0?bars*45:0)))+'" r="27"/>';
- if(n.tie&&(inLove()||current.source))num='<g fill="#737976" color="#737976">'+num+'</g>';
- for(let i=0;i<(inLove()&&d<=2?0:dot);i++)num+='<circle cx="'+(x+155+64*i)+'" cy="'+(y+65)+'" r="24"/>';
- const f=current.edits?.[id]??n.f;
+ if(n.tie&&(preview||inLove()||current.source||current.sheet))num='<g fill="#737976" color="#737976">'+num+'</g>';
+ for(let i=0;i<(!preview&&inLove()&&d<=2?0:dot);i++)num+='<circle cx="'+(x+155+64*i)+'" cy="'+(y+65)+'" r="24"/>';
+ const f=preview?n.f:current.edits?.[id]??n.f;
  const fy=y+(n.h?1:-1)*545;
  const finger=f&&!n.tie?'<g class="finger"><circle cx="'+x+'" cy="'+fy+'" r="173"/>'+svgText(x,fy+83,f)+'</g>':'';
  const scale=n.scale||1;
@@ -289,6 +291,11 @@ async function openScore(s){
  objectURL=URL.createObjectURL(s.file);
  music.innerHTML=(s.type=='pdf'?'<iframe title="PDF 乐谱" src="'+objectURL+'"></iframe>':'<img alt="导入的乐谱" src="'+objectURL+'">')+'<p><a target="_blank" rel="noopener" href="'+objectURL+'">单独打开原文件</a></p>';return
  }
+ if(s.sheet){
+   await document.fonts.load('800px Leipzig');if(token!==loadToken)return;
+   $('#credit').textContent=(s.origin?'Mutopia #'+s.origin+' · ':'')+s.sheet.format+' · 固定唱名 · 练习排版，节奏和指法请对照原谱';
+   scoreData=Scores.layout(s.sheet);draw(scoreData);startPlayer();return
+ }
  if(s.source){
    await document.fonts.load('800px Leipzig');if(token!==loadToken)return;
    $('#meta').textContent='1 = '+s.key+'　'+s.meter+'　♩ = '+s.bpm;
@@ -357,7 +364,7 @@ function sectionLabel(){
 }
 function startPlayer(){
  total=current.duration;rate=current.rate||current.bpm;
- rows=practice.measures(notes,total);
+ rows=current.sheet?current.sheet.starts.slice(0,-1).map((start,i)=>({start,end:current.sheet.starts[i+1],id:String(i+1),label:String(i+1)})):practice.measures(notes,total);
  ({beat,hand,loop,countIn}=practice.read(current.practice,rows));
  $('#seek').max=total;lastLine=-1;lastSaved=-1;
  $('#hands span').textContent=handNames[hand];sectionLabel();progress();
@@ -490,22 +497,31 @@ $('#info').onclick=()=>dialog('怎样读这张谱',current.file?'<p>导入的 PD
  '<p><b style="color:var(--green)">绿色简谱</b> '+(movable()?'按首调读，1 是降 A。':'按固定唱名读，1 是中央 C。')+'上下点表示升降八度，♯ 和 ♭ 分别升降半音。上下两组数字对应上、下谱表，竖排的音同时弹。</p>'+
  '<p>开启“贴音符”时，绿色数字跟着符头，灰色数字延续前音，时值看五线谱。关闭后简谱上下分行，0 为休止，下划线表示八分、十六分等时值，右侧圆点为附点，短横线表示延长。复杂节奏以五线谱为准。</p>'+
  '<p><b style="color:var(--rust)">橙色圈号</b> 是按音程和手型估算的练习指法，部分乐句已单独编配，未逐音人工审校。点击音符即可试听、修改或从这里练。</p>'+
- '<p>试听使用合成音，按谱面顺序播放一次，不展开反复，不模拟踏板或表情。速度可调。</p><p>'+current.key+(current.source?' · 自录练习谱':(' · <a href="'+current.url+'" target="_blank" rel="noopener">查看电子底谱</a><br>'+(inLove()?'据你提供的人人钢琴网双手简谱转录':current.id=='bach'?'Mutopia · S. Rojansky 等，CC0':'Humdrum · Craig Stuart Sapp')))+(current.source?' · 琴页简谱排版':' · Verovio 排版')+'</p>');
+ '<p>试听使用合成音，按谱面顺序播放一次，不展开反复，不模拟踏板或表情。速度可调。</p><p>'+current.key+(current.sheet?' · '+current.sheet.format+(current.origin?' · <a target="_blank" rel="noreferrer" href="'+mutopiaLink(current.origin)+'">Mutopia 底谱及许可 ↗</a>':''):current.source?' · 自录练习谱':(' · <a href="'+current.url+'" target="_blank" rel="noopener">查看电子底谱</a><br>'+(inLove()?'据你提供的人人钢琴网双手简谱转录':current.id=='bach'?'Mutopia · S. Rojansky 等，CC0':'Humdrum · Craig Stuart Sapp')))+(current.sheet?' · 练习版，时值按常见音符近似显示':current.source?' · 琴页简谱排版':' · Verovio 排版')+'</p>');
 $('#more').onclick=()=>{
  const s=current;
- dialog('曲谱与笔记',(s.file?'<label>曲名<input maxlength="80" id="rename" value="'+escapeText(s.title)+'"></label><label>作曲家<input maxlength="40" id="writer" value="'+escapeText(s.author)+'"></label>':'<p>'+escapeText(s.title)+' · '+escapeText(s.author)+'</p>')+'<label>练习笔记<textarea rows="4" id="memo" placeholder="下次从哪一小节开始练？">'+escapeText(s.memo)+'</textarea></label><button class="primary" id="save">保存</button>'+(s.file?'<button id="remove" class="danger">删除这份曲谱</button>':'<button id="print">打印或另存为 PDF</button>'));
- $('#save').onclick=()=>{if(s.file){s.title=$('#rename').value.trim()||s.title;s.author=$('#writer').value.trim()||'未知作者';$('h1').textContent=s.title;$('#author').textContent=s.author} s.memo=$('#memo').value;save();refresh();closeDialog()};
+ dialog('曲谱与笔记',(s.file||s.sheet?'<label>曲名<input maxlength="80" id="rename" value="'+escapeText(s.title)+'"></label><label>作曲家<input maxlength="40" id="writer" value="'+escapeText(s.author)+'"></label>':'<p>'+escapeText(s.title)+' · '+escapeText(s.author)+'</p>')+'<label>练习笔记<textarea rows="4" id="memo" placeholder="下次从哪一小节开始练？">'+escapeText(s.memo)+'</textarea></label><button class="primary" id="save">保存</button>'+(s.file?'<button id="remove" class="danger">删除这份曲谱</button>':'<button id="print">打印或另存为 PDF</button>'));
+ $('#memo').parentElement.insertAdjacentHTML('beforebegin','<div class="row"><label>进度<select id="progressStage"><option value="">未分类</option><option>想练</option><option>练习中</option><option>已掌握</option></select></label><label>标签<input id="tags" maxlength="100" placeholder="例如 夜曲、慢练"></label></div>');
+ $('#tags').value=s.tags||'';$('#progressStage').value=s.stage||'';
+ $('#body').insertAdjacentHTML('beforeend','<button id="exportOne">导出单曲及已保存的笔记</button><button id="sendOne">云端传谱</button>'+(s.sheet?'<button id="remove" class="danger">删除这份曲谱</button>':''));
+ $('#exportOne').onclick=()=>exportItems([s],s.title);
+ $('#sendOne').onclick=cloudMenu;
+ $('#save').onclick=()=>{s.tags=$('#tags').value;s.stage=$('#progressStage').value;if(s.file||s.sheet){s.title=$('#rename').value.trim()||s.title;s.author=$('#writer').value.trim()||'未知作者';$('h1').textContent=s.title;$('#author').textContent=s.author} s.memo=$('#memo').value;save();refresh();closeDialog()};
  if(s.source){
    $('#body').insertAdjacentHTML('beforeend','<button id="correct">校订数字简谱</button><button id="remove" class="danger">删除这份曲谱</button>');
    $('#correct').onclick=()=>editNumbers(null,s)
  }
  if(!s.file)$('#print').onclick=()=>{stop();clearMark();closeDialog();window.print()};
- if(s.file||s.source)$('#remove').onclick=()=>{dialog('移除曲谱','<p>从本地谱库删除《'+escapeText(s.title)+'》及笔记？原始文件不会受到影响。</p><button class="danger">确认删除</button>');$('#body button').onclick=async()=>{try{stop();await store('delete',s.id);library=library.filter(x=>x!=s);closeDialog();openScore(library[0])}catch{notice('删除失败，请重试')}}};
+ if(s.file||s.source||s.sheet)$('#remove').onclick=()=>{dialog('移除曲谱','<p>从本地谱库删除《'+escapeText(s.title)+'》及笔记？原始文件不会受到影响。</p><button class="danger">确认删除</button>');$('#body button').onclick=async()=>{try{stop();await store('delete',s.id);library=library.filter(x=>x!=s);closeDialog();openScore(library[0])}catch{notice('删除失败，请重试')}}};
 
 };
 const types={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','application/pdf':'pdf'};
 $('#upload').onclick=importMenu;
-$('#discover').onclick=searchScores;
+$('#discover').onclick=()=>searchScores($('#search').value);
+$('#scoreFile').onchange=e=>{
+ const file=e.target.files[0];e.target.value='';
+ if(file)loadScore(()=>file)
+};
 $('#scanFile').onchange=e=>{
  const file=e.target.files[0];e.target.value='';
  if(file)editNumbers(file)
@@ -517,25 +533,34 @@ $('#files').onchange=async e=>{
  const s={id:(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('')),type:types[file.type],title:file.name.replace(/\.[^.]+$/,''),author:'未知作者',file};
  try{await store('put',s);library.push(s);added.push(s)}catch{notice('导入失败，请检查本地存储空间。');break}
  }
- e.target.value='';if(added.length){filter='mine';$('#search').value='';openScore(added[0]);notice('已导入 '+added.length+' 份曲谱')}else notice('没有导入文件，请检查格式和浏览器存储权限。')
+ e.target.value='';if(added.length){$('#stage').value='';filter='mine';$('#search').value='';openScore(added[0]);notice('已导入 '+added.length+' 份曲谱')}else notice('没有导入文件，请检查格式和浏览器存储权限。')
 };
 function dataURL(blob){return new Promise((ok,fail)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=fail;f.readAsDataURL(blob)})}
 $('#manage').onclick=()=>{
- dialog('谱库设置','<p>收藏、笔记、指法和导入的乐谱仅保存在当前浏览器。在换设备、移动网页或清除浏览器数据前，请先导出备份。</p><button class="primary" id="backup">导出完整备份</button><button id="load">导入备份</button><p>在另一台设备打开同一份琴页网页后，导入备份即可迁移。相同曲目的本地记录将被备份覆盖。</p>');
- $('#backup').onclick=async()=>{
- try{
- const items=await Promise.all(library.map(async s=>({...s,file:s.file?await dataURL(s.file):undefined})));
- const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify({version:'qin-1',items})],{type:'application/json'}));link.download='琴页备份-'+Date.now()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);closeDialog()
- }catch{closeDialog();notice('导出失败，请检查可用空间。')}
- };
- $('#load').onclick=()=>$('#restore').click()
+ dialog('谱库设置','<p>收藏、笔记、指法和导入的乐谱仅保存在当前浏览器。在换设备、移动网页或清除浏览器数据前，请先导出备份。</p><button class="primary" id="backup">导出完整备份</button><button id="load">导入单曲或完整备份</button><button id="cloud">云端传谱</button><p>在另一台设备打开同一份琴页网页后，导入备份即可迁移。相同曲目的本地记录将被备份覆盖。</p>');
+ $('#cloud').onclick=cloudMenu;
+ $('#load').onclick=()=>$('#restore').click();
+ $('#backup').onclick=()=>exportItems(library,'琴页备份')
 };
-$('#restore').onchange=async e=>{
+async function exportItems(list,name){
  try{
- const data=JSON.parse(await e.target.files[0].text());if(data.version!='qin-1'||!Array.isArray(data.items))throw Error();
+ const items=await Promise.all(list.map(async s=>({...s,file:s.file?await dataURL(s.file):undefined})));
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify({version:'qin-1',items})],{type:'application/json'}));link.download=name+'-'+Date.now()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);closeDialog()
+ }catch{closeDialog();notice('导出失败，请检查可用空间。')}
+}
+$('#restore').onchange=async e=>{
+ try{restoreRecords(JSON.parse(await e.target.files[0].text()))}
+ catch{closeDialog();notice('无法读取文件，请选择琴页导出的 JSON 备份。')}finally{e.target.value=''}
+};
+function restoreRecords(data){
+ if(data.version!='qin-1'||!Array.isArray(data.items)||!data.items.length||data.items.some(s=>typeof s?.id!=='string'))throw Error();
  const restored=data.items.map(s=>{
  const base=catalog.find(c=>c.id===s.id);let r;
  if(base){const {data,...meta}=base;r=meta}
+ else if(s.sheet){
+   r=Scores.record(s.id,s.title,s.author,s.sheet);
+   if(discovery.some(d=>d.id===s.origin))r.origin=s.origin
+ }
  else if(s.source)r=importedScore(s.id,s.title,s.source);
  else{
  const match=/^data:(image\/png|image\/jpeg|image\/webp|application\/pdf);base64,/.exec(s.file);
@@ -544,18 +569,19 @@ $('#restore').onchange=async e=>{
  r={id:s.id,title:String(s.title),author:String(s.author),file,type:types[file.type]}
  }
  r.fixed=!!s.fixed;r.memo=String(s.memo||'');r.liked=!!s.liked;r.rate=Number.isInteger(s.rate*2)&&typeof s.rate=='number'&&s.rate>=20&&s.rate<=200?s.rate:r.bpm;
- if((base||r.source)&&s.practice?.version===1){
+ r.tags=String(s.tags||'').slice(0,100);r.stage=['想练','练习中','已掌握'].includes(s.stage)?s.stage:'';
+ if((base||r.source||r.sheet)&&s.practice?.version===1){
   const {measure,offset,hand,from,to,countIn}=s.practice;
   r.practice={version:1,measure,offset,hand,from,to,countIn}
  }
  r.edits=Object.fromEntries(Object.entries(s.edits||{}).filter(([k,v])=>/^note-[\w-]+$/.test(k)&&[1,2,3,4,5].includes(v)));return r
  });
- dialog('合并备份','<p>将导入 '+restored.length+' 份记录，覆盖同一首曲子的收藏、笔记与指法。其他曲谱保留。</p><button class="primary">确认合并</button>');
+ const collisions=restored.filter(r=>library.some(s=>s.id===r.id));
+ dialog('合并备份','<p>'+escapeText(restored.length===1?restored[0].title:'')+'</p><p>将导入 '+restored.length+' 份记录，其中 '+collisions.length+' 份会覆盖同一编号的本地记录，包括笔记、指法和练习进度。其他曲谱保留。</p><button class="primary">确认合并</button>');
  $('#body button').onclick=async()=>{try{
- await new Promise((ok,fail)=>{const tx=db.transaction('items','readwrite');restored.forEach(r=>tx.objectStore('items').put(r));tx.oncomplete=ok;tx.onabort=fail});location.reload()
+ await new Promise((ok,fail)=>{const tx=db.transaction('items','readwrite');restored.forEach(r=>tx.objectStore('items').put(r));tx.oncomplete=ok;tx.onabort=fail});if(restored.length===1)history.replaceState(null,'','#'+restored[0].id);location.reload()
  }catch{closeDialog();notice('未能导入备份，请检查存储空间。')}}
- }catch{closeDialog();notice('无法读取文件，请选择琴页导出的 JSON 备份。')}finally{e.target.value=''}
-};
+}
 async function init(){
  sidebar(compact());
  let records=[];
@@ -563,7 +589,7 @@ async function init(){
  db=await new Promise((ok,fail)=>{const req=indexedDB.open('QinYe1',1);req.onupgradeneeded=()=>req.result.createObjectStore('items',{keyPath:'id'});req.onsuccess=()=>ok(req.result);req.onerror=fail});
  records=await store('getAll')
  }catch{notice('当前浏览器未开启本地存储，只能临时阅谱。')}
- library=catalog.map(({data,...s})=>({...records.find(r=>r.id==s.id),...s})).concat(records.filter(r=>r.file||r.source));
+ library=catalog.map(({data,...s})=>({...records.find(r=>r.id==s.id),...s})).concat(records.filter(r=>r.file||r.source||r.sheet));
  const linked=()=>library.find(s=>s.id===location.hash.slice(1));
  window.onhashchange=()=>{if(linked())openScore(linked())};
  await openScore(linked()||library.slice().sort((a,b)=>(b.last||0)-(a.last||0))[0]);

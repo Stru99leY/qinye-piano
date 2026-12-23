@@ -38,7 +38,7 @@ def main():
 
     run(PYTHON, "tablet.pyz", "--test")
     run("node", "--check", "app.js")
-    for suite in ("check", "test", "in-love", "modes", "practice", "import"):
+    for suite in ("check", "test", "in-love", "modes", "practice", "import", "discovery", "cloud"):
         run("node", f"tests/{suite}.cjs")
     run("node", "web/package.cjs")
     if task == "release":

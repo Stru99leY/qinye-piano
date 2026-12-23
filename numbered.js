@@ -101,7 +101,7 @@ const numbered=(()=>{
    const bases=both?[1100,3240]:[1100];
    for(const [i,base] of bases.entries()){
      svg+='<g class="clef">'+glyph(70,base-(i?600:200),i?'E062':'E050')+'</g>';
-     svg+='<g class="meterSig">'+glyph(900,base-400,'E08'+meter[0])+glyph(900,base,'E08'+meter[2])+'</g>'
+     svg+='<g class="meterSig">'+meter.split('/').map((v,i)=>[...v].map((d,j)=>glyph(900+(j-(v.length-1)/2)*345,base-400+i*400,'E08'+d)).join('')).join('')+'</g>'
    }
    svg+=path(0,300,0,bases.at(-1),26);
    bars.forEach((bar,i)=>{
@@ -146,5 +146,5 @@ const numbered=(()=>{
    });
    return {notes,svg:svg+'</g>'}
  }
- return {compile,keys,meters};
+ return {compile,keys,meters,engrave,fingers};
 })();

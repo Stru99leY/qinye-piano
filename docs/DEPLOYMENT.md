@@ -30,3 +30,11 @@ if ($LASTEXITCODE -eq 0) { vercel deploy deploy-output --project qinye-piano --p
 只部署生成的 deploy-output 目录。检查线上内容时使用正式域名。Vercel 登录密码和局域网八位配对码分别生效。线上不会提供原始 PDF 或备份文件下载。浏览器可能记住登录凭据，公共设备请使用隐私窗口并在用完后关闭。
 
 如新版发生故障，先在 Vercel 的 Deployments 中回到上一份已验证的受保护部署，并检查登录仍生效。再在 main 回退有问题的提交，通过 CI 重新发布。旧版本不应覆盖个人记录，升级和回退前请另行导出 JSON。
+
+## 可选的个人云端副本
+
+在独立的 Supabase 项目运行 [001_personal_library.sql](../supabase/migrations/001_personal_library.sql)，启用邮箱密码登录，并把 Auth 的 Site URL 设为自己的站点地址。将项目 URL 和可发布密钥分别写入 Vercel Production 的 `QINYE_SUPABASE_URL` 和 `QINYE_SUPABASE_PUBLIC_KEY`。只能用 sb_publishable_ 开头的密钥。不要给前端或部署包配置管理密钥。未配置时仍可离线传单曲。
+
+阅谱密码校验通过后，/api/index?cloud=1 返回这两个客户端配置。用户浏览器直接登录 Supabase，登录令牌只在内存中。数据库按 owner_id 隔离，原件存在私有桶中用户 ID 对应的文件夹。项目管理员需按实际需要配置注册、邮件发送、存储和用量限制。正式运行前请用两个独立测试账号验证隔离和取回。CI 用模拟接口测试传谱，不向外发送邮件。
+
+/api/index?midi=编号 只允许读取 sources/discovery.json 中列明的 Mutopia MIDI 路径。外部直链始终由浏览器直接访问。

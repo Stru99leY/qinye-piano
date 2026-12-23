@@ -9,6 +9,12 @@
 
 ![琴页桌面截图，巴赫前奏曲的简谱、指法与五线谱对照，底部为小节练习控件](docs/reader.png)
 
+## v0.3 测试版 · 从找谱开始
+
+打开左下角 **找谱**，输入 **致爱丽丝**，点 **预览 → 试听开头 → 加入谱库**。新曲可以切换贴音符和上下分行、分手练习、编辑指法。点曲名旁的更多菜单，加标签、标记练习进度，或把单曲传到平板。
+
+[Mutopia 索引](sources/discovery.json) 收录 51 份 MIDI 版本，含乐章、变奏和片段。39 份标记为公有领域的文件可离线使用，其余在配置了琴页接口的正式站按需读取。另有 15 个人人钢琴网入口，需要自行取得有权使用的简谱。自动排版用于练习，节奏、分手和指法需对照原谱核实。
+
 ## 第一次使用
 
 1. **直接体验**　登录 GitHub 后进入 [main 上成功的构建](https://github.com/Stru99leY/qinye-piano/actions/workflows/ci.yml?query=branch%3Amain)，在最近一次运行的 Artifacts 下载 `qinye-offline`。如已过期，按下方说明从源码构建。项目维护者的 Vercel 站点仅供个人使用。
@@ -20,7 +26,8 @@
 
 | 手里的材料 | 操作 | 能得到什么 |
 |---|---|---|
-| 还没有谱 | 点“找谱”，输入曲名和作者 | 打开人人钢琴网、IMSLP 或 Mutopia 的相关搜索 |
+| 还没有谱 | 点“找谱”，输入曲名和作者 | 先看可直接加入的版本，也能继续站外搜索 |
+| MusicXML、MXL、MIDI | 导入本地文件，或粘贴允许跨域读取的 HTTPS 直链 | 预览开头、试听、保存为三合一练习谱 |
 | 白底印刷数字谱截图、PDF | 选择谱页，按谱行对照、分手、校订并追加 | 可试听、标指法和打印的三合一练习谱 |
 | 数字文本 | 输入右手 `1 1 5 5 \| 6 6 5 -`，左手可留空 | 自动排版和建议指法 |
 | 五线谱扫描件、复杂原谱 | 直接收藏 PDF、PNG、JPG 或 WebP | 保留原件，可改名、收藏、写笔记 |
@@ -55,6 +62,7 @@ python -X utf8 project.py build
 | `build.py` | 曲目清单、Verovio 排版、音符时间和位置、建议指法，输出到 `.build/scores.json` |
 | `template.html`、`style.css`、`app.js` | 读谱、试听和本地谱库。保持曲目 ID、音符映射与现有 `QinYe1` 数据兼容 |
 | `scan.js`、`numbered.js`、`importer.js` | 本地数字识别、节拍检查、SVG 制谱、校订与找谱入口 |
+| `discover.js`、`scores.js`、`cloud.js` | 目录和预览、乐谱解析、可选的个人云端副本 |
 | `practice.js`、`tests/practice.cjs` | 按书写顺序建立小节时间表，保存练习进度，测试区间切换、变速和续练 |
 | `web/`、`.github/workflows/ci.yml` | 生成受密码保护的线上版，执行持续集成和发布检查 |
 | `pack.py`、`pack_tablet.py`、`tablet.py` | 离线网页、二维码、配对及局域网只读服务 |
@@ -77,5 +85,7 @@ python -X utf8 project.py build
 欢迎用 [Issue](https://github.com/Stru99leY/qinye-piano/issues/new) 提交一个能复现的问题，例如某一小节的数字挡住了变音记号。贡献代码前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。请使用自制的最小测试谱，避免公开个人文件和无权再分发的曲谱。
 
 ## 署名与许可
+
+目录中每份电子谱可按编号查看 [Mutopia 来源](https://www.mutopiaproject.org/) 和许可，详情见找谱预览。MIDI 使用 @tonejs/midi 解码，MXL 使用 fflate 解压，相关依赖许可随生成的 HTML 提供。
 
 原项目代码尚未指定统一的开源许可证。仓库公开便于学习交流，曲谱、转录、字体和依赖保留各自的权利与许可。曲谱及电子底谱作者见[来源清单](使用说明.md#电子底谱)。内置谱面使用 [Verovio](https://www.verovio.org/) 与 Leipzig 字体，PDF 解码使用 [PDF.js](https://github.com/mozilla/pdf.js)（Apache-2.0），浏览器测试使用 [Playwright](https://playwright.dev/)。项目不附带个人原始 PDF、阅谱密码或浏览器备份。

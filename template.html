@@ -5,7 +5,8 @@
 深青数字贴近符头，可切回上下分行，赭色圈号表示指法，五线谱保持黑色。
 点音符定位试听，底部调速，收起目录后乐谱居中。
 平板保留大触控目标，数字过密时允许放大和横向移动。 -->
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-CN"><head>
+<meta name="application-version" content="0.3.0-beta.1"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>琴页 · 我的钢琴谱</title>
 <style>/*FONT*/
 /*CSS*/</style></head>
@@ -13,9 +14,9 @@
 <div id="shade"></div>
 <aside>
 <header><div class="logo"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M8 15Q14 16 19 10T32 7V31H8Z" fill="#fffaf0"/><path d="M14 15V31M20 10V31M26 8V31" stroke="currentColor" stroke-width="1.5"/><path d="M14 13V23M20 9V21M26 7V20" stroke="currentColor" stroke-width="3.5"/></svg>琴页</div><button id="manage" title="谱库设置与备份" data-i="settings"></button><button class="small" id="closeSide" title="关闭目录" data-i="x"></button></header>
-<label class="search"><i data-i="search"></i><input type="search" id="search" placeholder="搜索曲名、作曲家或编号" aria-label="搜索曲谱"></label>
+<label class="search"><i data-i="search"></i><input type="search" id="search" placeholder="搜索曲名、作曲家或标签" aria-label="搜索曲谱"></label>
 <nav><button id="all" aria-pressed="true"><i data-i="lib"></i>全部曲谱<span></span></button><button id="fav"><i data-i="heart"></i>我的收藏<span></span></button><button id="mine"><i data-i="folder"></i>本地导入<span></span></button></nav>
-<div class="sort">曲目<button id="sort">默认排序<i data-i="sort"></i></button></div>
+<div class="sort"><select aria-label="按练习状态筛选" id="stage"><option value="">全部进度</option><option>想练</option><option>练习中</option><option>已掌握</option></select><button id="sort">默认排序<i data-i="sort"></i></button></div>
 <div id="list"></div>
 <div class="add"><button id="upload"><i data-i="plus"></i>导入曲谱</button><button id="discover"><i data-i="search"></i>找谱</button></div>
 </aside>
@@ -40,6 +41,7 @@
 </main>
 <dialog><div id="dialogHead"><h2></h2><button title="关闭" data-i="x" id="close"></button></div><div id="body"></div></dialog>
 <input type="file" id="files" hidden multiple accept="image/jpeg,image/png,image/webp,application/pdf">
+<input type="file" id="scoreFile" hidden accept=".mid,.midi,.mxl,.xml,.musicxml">
 <input type="file" id="restore" hidden accept=".json">
 <input type="file" id="scanFile" hidden accept=".pdf,image/png,image/jpeg,image/webp">
 <div id="notice" role="status"></div>

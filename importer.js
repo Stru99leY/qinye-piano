@@ -22,35 +22,29 @@ function importedScore(id,title,source){
 }
 function importMenu(){
  dialog('导入曲谱','<button class="primary" id="scanOpen">识别截图或 PDF 中的简谱</button>'+
+ '<button id="openStructured">导入 MusicXML、MXL 或 MIDI</button><button id="openSingle">导入琴页单曲或备份</button><button id="resumeDraft">继续校对上次的数字草稿</button>'+
  '<button id="typeOpen">粘贴或输入数字简谱</button><button id="originalOpen">直接收藏 PDF 或图片</button>'+
  '<p>识别在当前设备完成。原件收藏会保留文件，三合一谱只保存校对过的数字。</p>'+
  '<button id="findScores">找曲谱 ↗</button>');
  $('#originalOpen').onclick=()=>{closeDialog();$('#files').click()};
  $('#typeOpen').onclick=()=>editNumbers();
  $('#scanOpen').onclick=()=>$('#scanFile').click();
- $('#findScores').onclick=searchScores
+ $('#openStructured').onclick=()=>$('#scoreFile').click();
+ $('#openSingle').onclick=()=>$('#restore').click();
+ $('#resumeDraft').hidden=true;
+ try{
+   const draft=JSON.parse(localStorage.getItem('qinye-draft'));
+   if(draft){$('#resumeDraft').hidden=false;$('#resumeDraft').onclick=()=>editNumbers(null,null,draft)}
+ }catch{}
+ $('#findScores').onclick=()=>searchScores()
 }
-function searchScores(){
- dialog('找曲谱','<label>曲名或作者<input id="querySong" maxlength="90" placeholder="例如 July In Love"></label>'+
- '<div id="songLinks"></div><p>输入曲名后点链接，在新窗口搜索。找原调、双手、完整版本，核对调号和首行旋律。请遵守来源网站的使用条件。</p><button id="backImport">回到导入</button>');
- const show=()=>{
-   const q=$('#querySong').value.trim();
-   const choices=[
-     ['人人钢琴网','双手简谱 / 流行钢琴','everyonepiano.cn','https://www.everyonepiano.cn/Music-2178.html','双手简谱'],
-     ['IMSLP','古典原谱 / 多版本对照','imslp.org','https://imslp.org/wiki/Category:Composers','piano'],
-     ['Mutopia','古典排印谱 / MIDI','mutopiaproject.org','https://www.mutopiaproject.org/','piano']
-   ];
-   $('#songLinks').innerHTML=choices.map(([name,tag,site,home,term])=>'<a target="_blank" rel="noreferrer" href="'+(q?'https://www.bing.com/search?q='+encodeURIComponent('site:'+site+' '+q+' '+term):home)+'"><b>'+name+' ↗</b><br>'+tag+'</a>').join('')
- };
- show();$('#querySong').oninput=show;$('#backImport').onclick=importMenu
-}
-async function editNumbers(file,existing){
- const s=existing?.source;
+async function editNumbers(file,existing,draft){
+ const s=existing?.source||draft?.source;
  const opts=(list,pick)=>Object.keys(list).map(v=>'<option'+(v===pick?' selected':'')+'>'+v+'</option>').join('');
  dialog(existing?'校订数字简谱':'简谱转三合一 · 试用',
  '<div class="scoreFields"><label>曲名<input id="jTitle" maxlength="80" placeholder="我的练习曲"></label>'+
  '<label>1 =<select id="jKey">'+opts(numbered.keys,s?.key)+'</select></label><label>拍号<select id="jMeter">'+opts(numbered.meters,s?.meter)+'</select></label>'+
- '<label>速度<input id="jSpeed" type="number" min="20" max="200" value="'+(s?.bpm||80)+'"></label></div>'+
+ '<label>速度<input id="jSpeed" type="number" min="20" max="200" value="'+(Number(s?.bpm)||80)+'"></label></div>'+
  '<div id="scanArea" hidden><div class="row"><label id="pageField">页码<select id="pageNo" aria-label="选择 PDF 页"></select></label>'+
  '<button id="assignHands">上下行分手</button><button id="skipAll">全部忽略</button><button id="appendRows" class="primary">追加所选谱行</button></div>'+
  '<p id="scanMsg" role="status"></p><div id="scanLines"></div></div>'+
@@ -60,9 +54,36 @@ async function editNumbers(file,existing){
  '<p id="jError" role="alert"></p><div class="row"><button id="jExample">填入示例</button><button class="primary" id="jSave">'+(existing?'保存校订':'生成练习谱')+'</button></div>'+
  '<p>每手一条旋律。请核对升降、八度、节奏及连线，指法仅为建议。'+(existing?'修改旋律会重置本曲指法修改和练习位置。':'')+'</p>');
  const container=$('#body'),right=$('#jRight'),left=$('#jLeft');
- $('#jTitle').value=existing?.title||file?.name.replace(/\.[^.]+$/,'')||'';
+ $('#jTitle').value=existing?.title||draft?.title||file?.name.replace(/\.[^.]+$/,'')||'';
  right.value=s?.right||'';left.value=s?.left||'';
+ const fields=()=>({key:$('#jKey').value,meter:$('#jMeter').value,bpm:+$('#jSpeed').value,right:right.value,left:left.value});
+ $('#jError').insertAdjacentHTML('beforebegin','<div class="row"><button id="saveDraft">保存本机数字草稿</button><button id="checkBars">逐小节校对</button></div><div id="proof"></div>');
+ $('#saveDraft').onclick=()=>{
+   try{
+     if(!draft&&localStorage.getItem('qinye-draft')&&!confirm('替换上次的数字草稿？'))return;
+     localStorage.setItem('qinye-draft',JSON.stringify({title:$('#jTitle').value,source:fields()}));
+     $('#jError').textContent='已保存下方双手数字和曲名。原图、未追加的识别行不会保存。'
+   }catch{$('#jError').textContent='本机草稿保存失败，请复制数字另存。'}
+ };
+ $('#checkBars').onclick=()=>{
+   const proof=$('#proof');proof.replaceChildren();
+   for(const [i,field] of [right,left].entries()){
+     if(!field.value.trim())continue;
+     const bars=field.value.trim().replace(/^[|｜丨]|[|｜丨]$/g,'').split(/[|｜丨]/);
+     bars.forEach((v,j)=>{
+       const label=document.createElement('label'),input=document.createElement('input'),status=document.createElement('small');
+       label.append((i?'左手':'右手')+' · '+(j+1),input,status);proof.append(label);input.value=v.trim();
+       function check(){
+         try{numbered.compile({...fields(),right:input.value,left:''});status.textContent='拍数正确';status.style.color='var(--green)'}
+         catch(e){status.textContent=e.message.replace(/^右手第 1 小节/,'');status.style.color='var(--rust)'}
+       }
+       input.oninput=()=>{bars[j]=input.value;field.value=bars.join(' | ');check()};check()
+     })
+   }
+ };
+ for(const el of [right,left,$('#jKey'),$('#jMeter')])el.addEventListener('input',()=>$('#proof').replaceChildren());
  $('#jExample').onclick=()=>{
+   $('#proof').replaceChildren();
    if((right.value||left.value)&&!confirm('用示例替换编辑框中的两行数字？'))return;
    $('#jKey').value='C';$('#jMeter').value='4/4';
    right.value='1 1 5 5 | 6 6 5 - | 4 4 3 3 | 2 2 1 -';
@@ -75,14 +96,15 @@ async function editNumbers(file,existing){
      const source={key:$('#jKey').value,meter:$('#jMeter').value,bpm:+$('#jSpeed').value,right:right.value,left:left.value};
      const item=importedScore(existing?.id||newScoreId(),$('#jTitle').value.trim(),source);
      if(existing){
-       item.memo=existing.memo;item.liked=existing.liked;
+       item.stage=existing.stage;item.tags=existing.tags;item.memo=existing.memo;item.liked=existing.liked;
        if(['key','meter','right','left'].every(k=>source[k]===s[k])){item.edits=existing.edits;item.practice=existing.practice}
        stop()
      }
      $('#jSave').disabled=true;
      await store('put',item);
      if(existing)library[library.indexOf(existing)]=item;else library.push(item);
-     closeDialog();filter='mine';$('#search').value='';await openScore(item)
+     if(draft)try{localStorage.removeItem('qinye-draft')}catch{}
+     closeDialog();$('#stage').value='';filter='mine';$('#search').value='';await openScore(item)
    }catch(e){err.textContent=e.message||'请检查谱面和存储空间';err.scrollIntoView({block:'nearest'});if($('#jSave'))$('#jSave').disabled=false}
  };
  if(!file)return;
@@ -99,7 +121,7 @@ async function editNumbers(file,existing){
      if(text)target.value+=(target.value.trim()?' |\n':'')+text;
      row.querySelector('select').value='skip'
    }
-   right.scrollIntoView({block:'nearest'})
+   $("#proof").replaceChildren();right.scrollIntoView({block:'nearest'})
  };
  $('#appendRows').onclick=append;
  $('#assignHands').onclick=()=>Array.from(lines.children).forEach((row,i)=>row.querySelector('select').value=i%2);

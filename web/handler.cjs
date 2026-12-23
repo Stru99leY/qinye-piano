@@ -24,6 +24,34 @@ module.exports = function reader(req, res) {
     res.statusCode = 405;
     return res.end();
   }
+  const query = new URL(req.url || '/', 'https://qinye.invalid').searchParams;
+  if(query.has('cloud')){
+    const url = process.env.QINYE_SUPABASE_URL;
+    const key = process.env.QINYE_SUPABASE_PUBLIC_KEY;
+    if(!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(url)||!key?.startsWith('sb_publishable_')){
+      res.statusCode=503;
+      return res.end();
+    }
+    res.setHeader('Content-Type','application/json');
+    return res.end(req.method==='HEAD'?undefined:JSON.stringify({url:url.replace(/\/$/,''),key}));
+  }
+  if(query.has('midi')){
+    const paths=/*MAP*/{};
+    const id=query.get('midi');
+    if(!Object.hasOwn(paths,id)){
+      res.statusCode=404;
+      return res.end();
+    }
+    return fetch('https://www.mutopiaproject.org/ftp/'+paths[id],{
+      redirect:'error',signal:AbortSignal.timeout(12000)
+    }).then(async upstream=>{
+      if(!upstream.ok)throw Error();
+      const body=Buffer.from(await upstream.arrayBuffer());
+      if(body.length>6*1024*1024||body.toString('ascii',0,4)!=='MThd')throw Error();
+      res.setHeader('Content-Type','audio/midi');
+      res.end(req.method==='HEAD'?undefined:body);
+    }).catch(()=>{res.statusCode=502;res.end()});
+  }
   res.setHeader('Content-Type','text/html; charset=utf-8');
   res.end(req.method === 'HEAD' ? undefined : html);
 };
