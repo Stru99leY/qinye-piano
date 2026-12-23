@@ -40,11 +40,16 @@ const {zipSync,strToU8}=require('fflate');
     await p.setInputFiles('#scoreFile',{name,mimeType:'application/octet-stream',buffer});
     await p.waitForSelector('#excerpt .anno');
     if(name.endsWith('.mxl'))await p.waitForSelector('#oldScore');
-    await p.tap('#keep');await p.waitForFunction(()=>current.title==='双手测试'&&notes.length===3);
+    const previous=await p.evaluate(()=>current.id);
+    await p.tap('#keep');
+    await p.waitForFunction(id=>current.id!==id&&current.title==='双手测试'&&notes.length===3,previous);
+    await p.waitForSelector('dialog',{state:'hidden'});
     assert.deepEqual(await p.evaluate(()=>notes.map(n=>[n.p,n.h,n.t,n.f])),[[60,0,0,2],[67,0,0,5],[48,1,0,3]])
   }
   await p.setInputFiles('#restore',{name:'single.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(single))});
-  await p.tap('#body button');await p.waitForFunction(()=>current?.origin==='931'&&notes.length===905);
+  await p.waitForSelector('h2:text("合并备份")');
+  await Promise.all([p.waitForEvent('load'),p.getByRole('button',{name:'确认合并'}).tap()]);
+  await p.waitForFunction(()=>current?.origin==='931'&&notes.length===905);
   await p.tap('#library');await p.tap('#upload');await p.tap('#typeOpen');await p.tap('#jExample');
   await p.tap('#checkBars');assert.equal(await p.locator('#proof input').count(),8);
   await p.tap('#saveDraft');await p.tap('#close');await p.tap('#upload');await p.tap('#resumeDraft');
